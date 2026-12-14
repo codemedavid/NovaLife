@@ -7,6 +7,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { QualificationRunner } from '@/components/qualification/QualificationRunner';
 import { NovaLifeLogo } from '@/components/ui/NovaLifeLogo';
+import { ResponsiveContainer, ResponsiveGrid } from '@/components/ui/ResponsiveContainer';
 import { ScrimOverlay } from '@/components/ui/ScrimOverlay';
 import {
   getQualificationCover,
@@ -14,6 +15,7 @@ import {
 } from '@/constants/mediaCatalog';
 import { Palette } from '@/constants/palette';
 import { pickRecommendedFlowIdForGoals } from '@/engine/authEngine';
+import { useResponsive } from '@/hooks/useResponsive';
 import { triggerHaptic } from '@/lib/conciergeActions';
 import { useApp } from '@/store/AppContext';
 import { QUALIFICATION_CATEGORY_META } from '@/types/qualification';
@@ -30,6 +32,7 @@ export default function OnboardingIntakeScreen() {
   const { flowId, goals } = useLocalSearchParams<{ flowId?: string; goals?: string }>();
   const router = useRouter();
   const { state, isAuthenticated, setRole } = useApp();
+  const { isTablet } = useResponsive();
 
   const publishedFlows = useMemo(
     () => state.qualificationFlows.filter((f) => f.status === 'published'),
@@ -85,8 +88,13 @@ export default function OnboardingIntakeScreen() {
   }
 
   return (
-    <SafeAreaView className="flex-1 bg-surface" edges={['top', 'bottom']}>
-      <View className="mx-auto w-full max-w-[560px] flex-1 px-5 pb-4 pt-3">
+    <SafeAreaView className="flex-1 bg-surface" edges={['top', 'bottom', 'left', 'right']}>
+      <ResponsiveContainer
+        variant={isTablet ? 'standard' : 'narrow'}
+        safeHorizontal={false}
+        fill
+        style={{ paddingTop: 12, paddingBottom: 16 }}
+      >
         {/* Quiet Editorial Top Bar */}
         <View className="flex-row items-center justify-between pb-3">
           <View className="flex-row items-center gap-2.5">
@@ -158,24 +166,25 @@ export default function OnboardingIntakeScreen() {
           </View>
 
           {/* Editorial Photography Track Cards (Zero Pill Soup) */}
-          {publishedFlows.map((flow, index) => {
-            const categoryLabel =
-              QUALIFICATION_CATEGORY_META[flow.category]?.shortLabel ?? 'Concierge';
-            const cover = getQualificationCover(flow.category, flow.defaultRecommendedProgramId);
-            const isHero = index === 0;
+          <ResponsiveGrid columns={2} gap={16}>
+            {publishedFlows.map((flow, index) => {
+              const categoryLabel =
+                QUALIFICATION_CATEGORY_META[flow.category]?.shortLabel ?? 'Concierge';
+              const cover = getQualificationCover(flow.category, flow.defaultRecommendedProgramId);
+              const isHero = index === 0;
 
-            return (
-              <Pressable
-                key={flow.id}
-                onPress={() => {
-                  triggerHaptic('selection');
-                  setSelectedFlowId(flow.id);
-                }}
-                accessibilityRole="button"
-                accessibilityLabel={`Start ${flow.title}`}
-                style={[CARD_SHADOW, { height: isHero ? 252 : 218 }]}
-                className="relative overflow-hidden rounded-[26px] bg-forest active:opacity-95"
-              >
+              return (
+                <Pressable
+                  key={flow.id}
+                  onPress={() => {
+                    triggerHaptic('selection');
+                    setSelectedFlowId(flow.id);
+                  }}
+                  accessibilityRole="button"
+                  accessibilityLabel={`Start ${flow.title}`}
+                  style={[CARD_SHADOW, { height: isTablet ? 248 : isHero ? 252 : 218 }]}
+                  className="relative overflow-hidden rounded-[26px] bg-forest active:opacity-95"
+                >
                 <Image
                   source={cover}
                   contentFit="cover"
@@ -235,10 +244,11 @@ export default function OnboardingIntakeScreen() {
                   </View>
                 </View>
               </Pressable>
-            );
-          })}
+              );
+            })}
+          </ResponsiveGrid>
         </ScrollView>
-      </View>
+      </ResponsiveContainer>
     </SafeAreaView>
   );
 }

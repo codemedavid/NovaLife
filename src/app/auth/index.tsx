@@ -233,13 +233,13 @@ export default function AuthScreen() {
   };
 
   return (
-    <SafeAreaView className="flex-1 bg-surface" edges={['top', 'bottom']}>
+    <SafeAreaView className="flex-1 bg-surface" edges={['top', 'bottom', 'left', 'right']}>
       <StatusBar style="dark" />
       <KeyboardAvoidingView
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
         className="flex-1"
       >
-        <View className="mx-auto w-full max-w-[520px] flex-1">
+        <View className="mx-auto w-full max-w-[540px] flex-1">
           {/* Quiet Editorial Top Bar */}
           <View className="flex-row items-center justify-between px-6 pb-2 pt-3">
             <Pressable

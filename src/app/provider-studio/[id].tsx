@@ -25,6 +25,7 @@ import { TabEditorSheet } from '@/components/provider/program-studio/TabEditorSh
 import { TabStripBar } from '@/components/provider/program-studio/TabStripBar';
 import { ProgramEditorSheet } from '@/components/provider/ProgramEditorSheet';
 import { Button } from '@/components/ui/Button';
+import { ResponsiveContainer } from '@/components/ui/ResponsiveContainer';
 import { Palette } from '@/constants/palette';
 import {
   deleteBlockInVersion,
@@ -407,7 +408,8 @@ export default function ProviderProgramStudioScreen() {
   return (
     <SafeAreaView className="flex-1 bg-surface" edges={['top']}>
       {/* Compact Top Header */}
-      <View className="gap-3 border-b border-border/70 bg-white px-5 pb-3.5 pt-2">
+      <View className="border-b border-border/70 bg-white pb-3.5 pt-2">
+        <ResponsiveContainer variant="wide" style={{ gap: 12 }}>
         <View className="flex-row items-center justify-between gap-2">
           <Pressable
             onPress={() => router.back()}
@@ -523,14 +525,16 @@ export default function ProviderProgramStudioScreen() {
             </Pressable>
           </View>
         </View>
+        </ResponsiveContainer>
       </View>
 
       <ScrollView
         className="flex-1"
-        contentContainerStyle={{ padding: 20, paddingBottom: 110, gap: 20 }}
+        contentContainerStyle={{ paddingTop: 20, paddingBottom: 110 }}
         showsVerticalScrollIndicator={false}
         keyboardShouldPersistTaps="handled"
       >
+        <ResponsiveContainer variant="wide" style={{ gap: 20 }}>
         {/* Read-only banner when viewing live published version */}
         {!isDraftEditable && mode === 'builder' ? (
           <View className="flex-row items-center justify-between gap-3 rounded-[20px] border border-brand-200 bg-brand-50/70 px-4 py-3">
@@ -644,6 +648,7 @@ export default function ProviderProgramStudioScreen() {
             )}
           </>
         )}
+        </ResponsiveContainer>
       </ScrollView>
 
       {/* Sheets */}

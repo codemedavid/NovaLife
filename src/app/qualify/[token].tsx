@@ -56,7 +56,7 @@ export default function QualifyByLinkScreen() {
 
   if (!matchedFlow) {
     return (
-      <SafeAreaView className="flex-1 bg-surface" edges={['top', 'bottom']}>
+      <SafeAreaView className="flex-1 bg-surface" edges={['top', 'bottom', 'left', 'right']}>
         <View className="mx-auto w-full max-w-[480px] flex-1 items-center justify-center gap-4 px-6">
           <View className="h-14 w-14 items-center justify-center rounded-full bg-amber-50">
             <AlertCircle size={26} color={Palette.amberText} />

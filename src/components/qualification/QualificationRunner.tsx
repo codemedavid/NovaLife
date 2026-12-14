@@ -443,8 +443,8 @@ export function QualificationRunner({
       : getQualificationCover(flow.category, flow.defaultRecommendedProgramId);
 
     return (
-      <SafeAreaView className="flex-1 bg-surface" edges={['top', 'bottom']}>
-        <View className="mx-auto w-full max-w-[560px] flex-1 justify-between px-6 pb-6 pt-3">
+      <SafeAreaView className="flex-1 bg-surface" edges={['top', 'bottom', 'left', 'right']}>
+        <View className="mx-auto w-full max-w-[600px] flex-1 justify-between px-6 pb-6 pt-3">
           {/* Top quiet chrome */}
           <View className="flex-row items-center justify-between">
             <View className="flex-row items-center gap-2">
@@ -617,7 +617,7 @@ export function QualificationRunner({
       'Preparing your file for Sir Larry’s medical review',
     ];
     return (
-      <SafeAreaView className="flex-1 bg-forest" edges={['top', 'bottom']}>
+      <SafeAreaView className="flex-1 bg-forest" edges={['top', 'bottom', 'left', 'right']}>
         <View pointerEvents="none" style={StyleSheet.absoluteFill}>
           <Image
             source={getQualificationCover(flow.category, flow.defaultRecommendedProgramId)}
@@ -687,8 +687,8 @@ export function QualificationRunner({
     const isNeedsReview = evaluatedResult.eligibilityResult === 'needs_review';
 
     return (
-      <SafeAreaView className="flex-1 bg-surface" edges={['top', 'bottom']}>
-        <View className="mx-auto w-full max-w-[560px] flex-1 justify-between px-6 pb-6 pt-4">
+      <SafeAreaView className="flex-1 bg-surface" edges={['top', 'bottom', 'left', 'right']}>
+        <View className="mx-auto w-full max-w-[600px] flex-1 justify-between px-6 pb-6 pt-4">
           <ScrollView
             className="flex-1"
             contentContainerStyle={{ paddingBottom: 24, gap: 20 }}
@@ -925,12 +925,12 @@ export function QualificationRunner({
     );
 
   return (
-    <SafeAreaView className="flex-1 bg-surface" edges={['top', 'bottom']}>
+    <SafeAreaView className="flex-1 bg-surface" edges={['top', 'bottom', 'left', 'right']}>
       <KeyboardAvoidingView
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
         className="flex-1"
       >
-        <View className="mx-auto w-full max-w-[560px] flex-1">
+        <View className="mx-auto w-full max-w-[600px] flex-1">
           {/* Minimal Hims/Hers Header + Linear Progress Bar */}
           <View className="px-5 pb-3 pt-2">
             <View className="flex-row items-center justify-between">

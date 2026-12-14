@@ -28,6 +28,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { Badge } from '@/components/ui/Badge';
 import { getNursePortrait, getSirLarryPortrait } from '@/constants/mediaCatalog';
 import { Palette } from '@/constants/palette';
+import { MODAL_SUPPORTED_ORIENTATIONS, useResponsive } from '@/hooks/useResponsive';
 import {
   findCanonicalThread,
   getThreadMessages,
@@ -161,9 +162,11 @@ export function ConciergeMessageSheet({
     markThreadRead,
   } = useApp();
 
+  const { isTablet } = useResponsive();
   const [draft, setDraft] = useState('');
   const scrollRef = useRef<React.ComponentRef<typeof ScrollView>>(null);
   const lastMarkedCountRef = useRef<number>(-1);
+  const chatMaxWidth = isTablet ? 820 : undefined;
 
   const resolvedViewerRole: MessageParticipantRole = viewerRole ?? state.role;
   const resolvedViewerActorId = useMemo(() => {
@@ -418,11 +421,13 @@ export function ConciergeMessageSheet({
       visible={visible}
       animationType="slide"
       presentationStyle="fullScreen"
+      supportedOrientations={[...MODAL_SUPPORTED_ORIENTATIONS]}
       onRequestClose={onClose}
     >
-      <SafeAreaView edges={['top', 'bottom']} style={styles.root}>
+      <SafeAreaView edges={['top', 'bottom', 'left', 'right']} style={styles.root}>
         {/* Full-Screen Top Navigation Bar */}
-        <View style={styles.header}>
+        <View style={styles.headerOuter}>
+          <View style={[styles.header, chatMaxWidth ? { maxWidth: chatMaxWidth } : undefined]}>
           <Pressable
             onPress={() => {
               triggerHaptic('selection');
@@ -488,34 +493,45 @@ export function ConciergeMessageSheet({
               <Phone size={16} color="#FFFFFF" strokeWidth={2} />
             </Pressable>
           </View>
+          </View>
         </View>
 
         {/* Contextual Bar (Oversight or Linked Visit) */}
         {isOversight ? (
-          <View className="flex-row items-center gap-2 border-b border-border bg-amber-50/70 px-4 py-2">
-            <Eye size={13} color={Palette.amberText} />
-            <Text
-              numberOfLines={1}
-              className="flex-1 font-sans-medium text-[12px] text-amber-900"
+          <View className="border-b border-border bg-amber-50/70">
+            <View
+              style={chatMaxWidth ? { maxWidth: chatMaxWidth, alignSelf: 'center', width: '100%' } : undefined}
+              className="flex-row items-center gap-2 px-4 py-2"
             >
-              Clinical oversight · replies are signed as {PROVIDER_SENDER_NAME}
-            </Text>
-          </View>
-        ) : linkedAppointment ? (
-          <View className="flex-row items-center justify-between border-b border-brand-200/70 bg-brand-50/80 px-4 py-2">
-            <View className="flex-1 flex-row items-center gap-2 pr-2">
-              <Calendar size={13} color={Palette.forest} />
+              <Eye size={13} color={Palette.amberText} />
               <Text
                 numberOfLines={1}
-                className="flex-1 font-sans-semibold text-[12px] text-forest"
+                className="flex-1 font-sans-medium text-[12px] text-amber-900"
               >
-                {linkedAppointment.title} · {linkedAppointment.dateLabel} ({linkedAppointment.timeSlot})
+                Clinical oversight · replies are signed as {PROVIDER_SENDER_NAME}
               </Text>
             </View>
-            <Badge
-              label={linkedAppointment.status.replace('_', ' ')}
-              tone={linkedAppointment.status === 'en_route' ? 'green' : 'neutral'}
-            />
+          </View>
+        ) : linkedAppointment ? (
+          <View className="border-b border-brand-200/70 bg-brand-50/80">
+            <View
+              style={chatMaxWidth ? { maxWidth: chatMaxWidth, alignSelf: 'center', width: '100%' } : undefined}
+              className="flex-row items-center justify-between px-4 py-2"
+            >
+              <View className="flex-1 flex-row items-center gap-2 pr-2">
+                <Calendar size={13} color={Palette.forest} />
+                <Text
+                  numberOfLines={1}
+                  className="flex-1 font-sans-semibold text-[12px] text-forest"
+                >
+                  {linkedAppointment.title} · {linkedAppointment.dateLabel} ({linkedAppointment.timeSlot})
+                </Text>
+              </View>
+              <Badge
+                label={linkedAppointment.status.replace('_', ' ')}
+                tone={linkedAppointment.status === 'en_route' ? 'green' : 'neutral'}
+              />
+            </View>
           </View>
         ) : null}
 
@@ -528,7 +544,12 @@ export function ConciergeMessageSheet({
           <ScrollView
             ref={scrollRef}
             style={styles.chatCanvas}
-            contentContainerStyle={styles.chatContent}
+            contentContainerStyle={[
+              styles.chatContent,
+              chatMaxWidth
+                ? { maxWidth: chatMaxWidth, width: '100%', alignSelf: 'center', paddingHorizontal: 24 }
+                : undefined,
+            ]}
             keyboardDismissMode="interactive"
             keyboardShouldPersistTaps="handled"
             showsVerticalScrollIndicator={false}
@@ -652,7 +673,10 @@ export function ConciergeMessageSheet({
                           ) : null}
 
                           <View
-                            style={isOwn ? styles.ownBubble : styles.incomingBubble}
+                            style={[
+                              isOwn ? styles.ownBubble : styles.incomingBubble,
+                              isTablet ? { maxWidth: 520 } : undefined,
+                            ]}
                             className={
                               isOwn
                                 ? `max-w-[78%] rounded-[20px] px-4 py-2.5 ${
@@ -701,6 +725,7 @@ export function ConciergeMessageSheet({
 
           {/* Bottom Docked Composer */}
           <View style={styles.composerTray}>
+            <View style={chatMaxWidth ? { maxWidth: chatMaxWidth, width: '100%', alignSelf: 'center' } : undefined}>
             {/* Subtle Quick Replies — hidden while typing */}
             {draft.length === 0 ? (
               <ScrollView
@@ -757,6 +782,7 @@ export function ConciergeMessageSheet({
                 </Pressable>
               </View>
             </View>
+            </View>
           </View>
         </KeyboardAvoidingView>
       </SafeAreaView>
@@ -772,14 +798,18 @@ const styles = StyleSheet.create({
   flex: {
     flex: 1,
   },
-  header: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingHorizontal: 12,
-    paddingVertical: 10,
+  headerOuter: {
     backgroundColor: Palette.card,
     borderBottomWidth: StyleSheet.hairlineWidth,
     borderBottomColor: Palette.border,
+  },
+  header: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    width: '100%',
+    alignSelf: 'center',
+    paddingHorizontal: 12,
+    paddingVertical: 10,
   },
   chatCanvas: {
     flex: 1,

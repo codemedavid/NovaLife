@@ -14,8 +14,10 @@ import { Pressable, Text, View } from 'react-native';
 import { Badge } from '@/components/ui/Badge';
 import { InsetGroup } from '@/components/ui/InsetGroup';
 import { ListRow } from '@/components/ui/ListRow';
+import { ResponsiveGrid } from '@/components/ui/ResponsiveContainer';
 import { SectionHeader } from '@/components/ui/SectionHeader';
 import { Palette } from '@/constants/palette';
+import { useResponsive } from '@/hooks/useResponsive';
 
 const CARD_SHADOW = {
   shadowColor: '#0F1A14',
@@ -71,6 +73,7 @@ export function ProviderReportsPanel({
   onNewProgram,
   onJumpToClientRadar,
 }: ProviderReportsPanelProps) {
+  const { metricColumns } = useResponsive();
   const adherenceTone =
     report.adherence7dPct >= 75 ? 'green' : report.adherence7dPct >= 50 ? 'amber' : 'rose';
 
@@ -82,11 +85,11 @@ export function ProviderReportsPanel({
 
   return (
     <View className="gap-5">
-      {/* 2x2 EXECUTIVE HEALTH SNAPSHOT */}
+      {/* EXECUTIVE HEALTH SNAPSHOT (2x2 on Phone, 4-Across on Wide iPad) */}
       <View className="gap-2.5">
         <SectionHeader title="Practice Snapshot" meta="7-day telemetry" className="mb-0" />
 
-        <View className="flex-row gap-2.5">
+        <ResponsiveGrid forceColumns={metricColumns} gap={10}>
           <Pressable
             onPress={() => onJumpToClientRadar('attention')}
             style={CARD_SHADOW}
@@ -153,9 +156,7 @@ export function ProviderReportsPanel({
               </Text>
             </View>
           </Pressable>
-        </View>
 
-        <View className="flex-row gap-2.5">
           <Pressable
             onPress={onOpenDispatch}
             style={CARD_SHADOW}
@@ -225,7 +226,7 @@ export function ProviderReportsPanel({
               </Text>
             </View>
           </Pressable>
-        </View>
+        </ResponsiveGrid>
       </View>
 
       {/* 7-DAY PILLAR EXECUTION BREAKDOWN */}

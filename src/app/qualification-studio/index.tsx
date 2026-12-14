@@ -31,6 +31,7 @@ import { AddClientSheet } from '@/components/provider/AddClientSheet';
 import { Badge, type BadgeTone } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { DetailSheet } from '@/components/ui/DetailSheet';
+import { ResponsiveContainer, ResponsiveGrid } from '@/components/ui/ResponsiveContainer';
 import { SectionHeader } from '@/components/ui/SectionHeader';
 import { SegmentedControl } from '@/components/ui/SegmentedControl';
 import { Palette } from '@/constants/palette';
@@ -194,35 +195,40 @@ export default function QualificationStudioLibraryScreen() {
   return (
     <SafeAreaView className="flex-1 bg-surface" edges={['top']}>
       {/* Top Bar */}
-      <View className="flex-row items-center justify-between border-b border-border/70 bg-surface px-5 py-3">
-        <Pressable
-          onPress={() => (router.canGoBack() ? router.back() : router.replace('/(provider)'))}
-          className="h-10 w-10 items-center justify-center rounded-full bg-white border border-border/80 active:bg-stone"
-        >
-          <ArrowLeft size={18} color={Palette.ink} />
-        </Pressable>
+      <View className="border-b border-border/70 bg-surface py-3">
+        <ResponsiveContainer variant="wide">
+          <View className="flex-row items-center justify-between">
+            <Pressable
+              onPress={() => (router.canGoBack() ? router.back() : router.replace('/(provider)'))}
+              className="h-10 w-10 items-center justify-center rounded-full border border-border/80 bg-white active:bg-stone"
+            >
+              <ArrowLeft size={18} color={Palette.ink} />
+            </Pressable>
 
-        <View className="items-center">
-          <Text className="font-serif text-[20px] text-ink">Qualification Studio</Text>
-          <Text className="font-sans text-[12px] text-ink-muted">
-            Customizable onboarding & invite links
-          </Text>
-        </View>
+            <View className="items-center px-2">
+              <Text className="font-serif text-[20px] text-ink">Qualification Studio</Text>
+              <Text className="font-sans text-[12px] text-ink-muted">
+                Customizable onboarding & invite links
+              </Text>
+            </View>
 
-        <Pressable
-          onPress={() => setCreateOpen(true)}
-          className="h-10 flex-row items-center gap-1 rounded-full bg-forest px-3.5 active:bg-forest-soft"
-        >
-          <Plus size={15} color="#FFFFFF" strokeWidth={2.5} />
-          <Text className="font-sans-semibold text-[13px] text-white">New</Text>
-        </Pressable>
+            <Pressable
+              onPress={() => setCreateOpen(true)}
+              className="h-10 flex-row items-center gap-1 rounded-full bg-forest px-3.5 active:bg-forest-soft"
+            >
+              <Plus size={15} color="#FFFFFF" strokeWidth={2.5} />
+              <Text className="font-sans-semibold text-[13px] text-white">New</Text>
+            </Pressable>
+          </View>
+        </ResponsiveContainer>
       </View>
 
       <ScrollView
         className="flex-1"
-        contentContainerStyle={{ padding: 20, paddingBottom: 48, gap: 16 }}
+        contentContainerStyle={{ paddingTop: 20, paddingBottom: 48 }}
         showsVerticalScrollIndicator={false}
       >
+        <ResponsiveContainer variant="wide" style={{ gap: 16 }}>
         <SegmentedControl<'flows' | 'invites'>
           value={tab}
           onChange={setTab}
@@ -233,7 +239,7 @@ export default function QualificationStudioLibraryScreen() {
         />
 
         {tab === 'flows' ? (
-          <View className="gap-3.5">
+          <ResponsiveGrid columns={2} gap={14}>
             {state.qualificationFlows.map((flow) => {
               const inviteCount = state.qualificationInvites.filter(
                 (i) => i.flowId === flow.id,
@@ -343,7 +349,7 @@ export default function QualificationStudioLibraryScreen() {
                 </View>
               );
             })}
-          </View>
+          </ResponsiveGrid>
         ) : (
           /* INVITE LINKS TAB */
           <View className="gap-3">
@@ -442,6 +448,7 @@ export default function QualificationStudioLibraryScreen() {
             )}
           </View>
         )}
+        </ResponsiveContainer>
       </ScrollView>
 
       {/* CREATE NEW FLOW SHEET */}

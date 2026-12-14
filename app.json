@@ -4,11 +4,13 @@
     "slug": "novalife-v2",
     "owner": "itscodemedavid",
     "version": "1.0.0",
-    "orientation": "portrait",
+    "orientation": "default",
     "icon": "./assets/images/icon.png",
     "scheme": "novalife",
     "userInterfaceStyle": "light",
     "ios": {
+      "supportsTablet": true,
+      "requireFullScreen": false,
       "bundleIdentifier": "com.novalife.concierge",
       "infoPlist": {
         "ITSAppUsesNonExemptEncryption": false

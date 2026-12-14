@@ -2,6 +2,7 @@ import * as Haptics from 'expo-haptics';
 import React from 'react';
 import { Platform, Pressable, Text, View } from 'react-native';
 
+import { useResponsive } from '@/hooks/useResponsive';
 import { cn } from '@/lib/cn';
 
 export interface SegmentOption<T extends string> {
@@ -18,7 +19,7 @@ interface SegmentedControlProps<T extends string> {
 
 /**
  * Tactile iOS-style segmented control on a warm stone track.
- * Replaces wrapped filter pill chips with a calm, familiar 1-tap switcher.
+ * Scales smoothly from compact 320pt Slide Over panes up to full iPad layouts.
  */
 export function SegmentedControl<T extends string>({
   options,
@@ -26,6 +27,8 @@ export function SegmentedControl<T extends string>({
   onChange,
   className,
 }: SegmentedControlProps<T>) {
+  const { isCompact, isTablet } = useResponsive();
+
   return (
     <View className={cn('flex-row rounded-[14px] bg-stone p-1', className)}>
       {options.map((opt) => {
@@ -44,7 +47,8 @@ export function SegmentedControl<T extends string>({
             accessibilityRole="tab"
             accessibilityState={{ selected: active }}
             className={cn(
-              'min-h-[38px] flex-1 items-center justify-center rounded-[10px] px-3',
+              'flex-1 items-center justify-center rounded-[10px]',
+              isTablet ? 'min-h-[42px] px-4' : isCompact ? 'min-h-[36px] px-1.5' : 'min-h-[38px] px-2.5',
               active ? 'bg-white' : 'bg-transparent',
             )}
             style={
@@ -61,8 +65,10 @@ export function SegmentedControl<T extends string>({
           >
             <Text
               numberOfLines={1}
+              adjustsFontSizeToFit
+              minimumFontScale={0.78}
               className={cn(
-                'text-[14px]',
+                isCompact ? 'text-[12.5px]' : 'text-[14px]',
                 active ? 'font-sans-semibold text-ink' : 'font-sans-medium text-ink-secondary',
               )}
             >

@@ -18,6 +18,7 @@ import { ConciergeMessageSheet } from '@/components/ui/ConciergeMessageSheet';
 import { DetailSheet } from '@/components/ui/DetailSheet';
 import { InsetGroup } from '@/components/ui/InsetGroup';
 import { ListRow } from '@/components/ui/ListRow';
+import { ResponsiveContainer, ResponsiveGrid } from '@/components/ui/ResponsiveContainer';
 import { ScrimOverlay } from '@/components/ui/ScrimOverlay';
 import { SectionHeader } from '@/components/ui/SectionHeader';
 import { TodayHeader } from '@/components/ui/TodayHeader';
@@ -28,6 +29,7 @@ import {
   getSirLarryPortrait,
 } from '@/constants/mediaCatalog';
 import { Palette } from '@/constants/palette';
+import { useResponsive } from '@/hooks/useResponsive';
 import { triggerHaptic } from '@/lib/conciergeActions';
 import { useApp } from '@/store/AppContext';
 import type { Appointment, PeptideItem } from '@/types/domain';
@@ -53,6 +55,7 @@ function estimateDosesLeft(vialRemainingPct: number): number {
 export default function ClientPeptidesScreen() {
   const router = useRouter();
   const { state, activeClient, togglePeptideDoseToday } = useApp();
+  const { isTablet, tabBarBottomClearance } = useResponsive();
 
   const [selectedPeptideId, setSelectedPeptideId] = useState<string | null>(null);
   const [storageGuideOpen, setStorageGuideOpen] = useState(false);
@@ -112,7 +115,7 @@ export default function ClientPeptidesScreen() {
       <ScrollView
         className="flex-1"
         contentInsetAdjustmentBehavior="automatic"
-        contentContainerStyle={{ paddingBottom: 112 }}
+        contentContainerStyle={{ paddingBottom: tabBarBottomClearance }}
         showsVerticalScrollIndicator={false}
       >
         <TodayHeader
@@ -124,7 +127,7 @@ export default function ClientPeptidesScreen() {
           title="My Peptides"
         />
 
-        <View className="gap-6 px-5 pt-1">
+        <ResponsiveContainer style={{ gap: isTablet ? 28 : 24, paddingTop: 4 }}>
           {peptides.length === 0 ? (
             <View
               style={CARD_SHADOW}
@@ -264,7 +267,7 @@ export default function ClientPeptidesScreen() {
               <View>
                 <SectionHeader title="Current Protocol" meta="Tap vial for dosing guide" />
 
-                <View className="gap-3.5">
+                <ResponsiveGrid columns={2} gap={14}>
                   {peptides.map((pep) => {
                     const isLowSupply = pep.vialRemainingPct <= 30;
                     const linkedVisit = findLinkedVisit(pep);
@@ -435,7 +438,7 @@ export default function ClientPeptidesScreen() {
                       </Pressable>
                     );
                   })}
-                </View>
+                </ResponsiveGrid>
               </View>
             </>
           )}
@@ -468,7 +471,7 @@ export default function ClientPeptidesScreen() {
             </View>
             <ChevronRight size={17} color={Palette.inkMuted} />
           </Pressable>
-        </View>
+        </ResponsiveContainer>
       </ScrollView>
 
       {/* ENRICHED PEPTIDE DETAIL SHEET WITH SITE ROTATION & DIRECT CONCIERGE */}

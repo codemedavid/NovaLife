@@ -34,6 +34,7 @@ import { VisitManageSheet } from '@/components/provider/VisitManageSheet';
 import { Badge, type BadgeTone } from '@/components/ui/Badge';
 import { InsetGroup } from '@/components/ui/InsetGroup';
 import { ListRow } from '@/components/ui/ListRow';
+import { ResponsiveContainer } from '@/components/ui/ResponsiveContainer';
 import { SectionHeader } from '@/components/ui/SectionHeader';
 import { SegmentedControl } from '@/components/ui/SegmentedControl';
 import { TodayHeader } from '@/components/ui/TodayHeader';
@@ -48,6 +49,7 @@ import {
   computeClientTriageSummary,
   toISODate,
 } from '@/engine/programEngine';
+import { useResponsive } from '@/hooks/useResponsive';
 import { cn } from '@/lib/cn';
 import { useApp } from '@/store/AppContext';
 import type { ClientProfile } from '@/types/domain';
@@ -113,6 +115,7 @@ function avgNumbers(values: (number | null | undefined)[]): number | null {
 export default function ProviderOverviewScreen() {
   const router = useRouter();
   const { state, refillClientPeptideVial } = useApp();
+  const { isTablet, tabBarBottomClearance } = useResponsive();
 
   const [workspaceTab, setWorkspaceTab] = useState<WorkspaceTab>('tasks');
   const [taskCategory, setTaskCategory] = useState<TaskCategory>('all');
@@ -688,7 +691,7 @@ export default function ProviderOverviewScreen() {
       <ScrollView
         className="flex-1"
         contentInsetAdjustmentBehavior="automatic"
-        contentContainerStyle={{ paddingBottom: 112 }}
+        contentContainerStyle={{ paddingBottom: tabBarBottomClearance }}
         showsVerticalScrollIndicator={false}
         keyboardShouldPersistTaps="handled"
       >
@@ -696,6 +699,7 @@ export default function ProviderOverviewScreen() {
         <TodayHeader
           eyebrow={formatTodayDate()}
           title="Overview"
+          containerVariant="wide"
           rightAction={
             <Pressable
               onPress={() => {
@@ -712,7 +716,7 @@ export default function ProviderOverviewScreen() {
           }
         />
 
-        <View className="gap-5 px-5 pt-0.5">
+        <ResponsiveContainer variant="wide" style={{ gap: isTablet ? 24 : 20, paddingTop: 2 }}>
           {/* TIER 1: "ONE BIG THING" HUMAN-ANCHORED PRIORITY HERO */}
           <ProviderFocusHero {...heroProps} />
 
@@ -1170,7 +1174,7 @@ export default function ProviderOverviewScreen() {
               }}
             />
           ) : null}
-        </View>
+        </ResponsiveContainer>
       </ScrollView>
 
       {/* QUICK ACTIONS SHEET */}

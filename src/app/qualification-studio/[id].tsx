@@ -32,6 +32,7 @@ import { AddClientSheet } from '@/components/provider/AddClientSheet';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { DetailSheet } from '@/components/ui/DetailSheet';
+import { ResponsiveContainer } from '@/components/ui/ResponsiveContainer';
 import { SectionHeader } from '@/components/ui/SectionHeader';
 import { SegmentedControl } from '@/components/ui/SegmentedControl';
 import { Palette } from '@/constants/palette';
@@ -377,48 +378,53 @@ function QualificationFlowEditorInner({ flow }: { flow: QualificationFlow }) {
   return (
     <SafeAreaView className="flex-1 bg-surface" edges={['top']}>
       {/* Studio Top Bar */}
-      <View className="flex-row items-center justify-between border-b border-border/70 bg-surface px-5 py-3">
-        <Pressable
-          onPress={() =>
-            router.canGoBack() ? router.back() : router.replace('/qualification-studio')
-          }
-          className="h-10 w-10 items-center justify-center rounded-full border border-border/80 bg-white active:bg-stone"
-        >
-          <ArrowLeft size={18} color={Palette.ink} />
-        </Pressable>
+      <View className="border-b border-border/70 bg-surface py-3">
+        <ResponsiveContainer variant="wide">
+          <View className="flex-row items-center justify-between">
+            <Pressable
+              onPress={() =>
+                router.canGoBack() ? router.back() : router.replace('/qualification-studio')
+              }
+              className="h-10 w-10 items-center justify-center rounded-full border border-border/80 bg-white active:bg-stone"
+            >
+              <ArrowLeft size={18} color={Palette.ink} />
+            </Pressable>
 
-        <View className="mx-3 flex-1 items-center">
-          <Text numberOfLines={1} className="font-serif text-[19px] text-ink">
-            {flow.title}
-          </Text>
-          <Text className="font-sans text-[11px] text-ink-muted">
-            {flow.steps.length} steps · /qualify/{flow.slug}
-          </Text>
-        </View>
+            <View className="mx-3 flex-1 items-center">
+              <Text numberOfLines={1} className="font-serif text-[19px] text-ink">
+                {flow.title}
+              </Text>
+              <Text className="font-sans text-[11px] text-ink-muted">
+                {flow.steps.length} steps · /qualify/{flow.slug}
+              </Text>
+            </View>
 
-        <View className="flex-row items-center gap-1.5">
-          <Pressable
-            onPress={() => router.push(`/qualify/${flow.slug}?preview=1`)}
-            className="h-10 w-10 items-center justify-center rounded-full border border-border bg-white active:bg-stone"
-            accessibilityLabel="Preview flow"
-          >
-            <Eye size={17} color={Palette.forest} />
-          </Pressable>
-          <Pressable
-            onPress={() => setSendLinkOpen(true)}
-            className="h-10 flex-row items-center gap-1 rounded-full bg-forest px-3.5 active:bg-forest-soft"
-          >
-            <Link2 size={14} color="#FFFFFF" />
-            <Text className="font-sans-semibold text-[12px] text-white">Send</Text>
-          </Pressable>
-        </View>
+            <View className="flex-row items-center gap-1.5">
+              <Pressable
+                onPress={() => router.push(`/qualify/${flow.slug}?preview=1`)}
+                className="h-10 w-10 items-center justify-center rounded-full border border-border bg-white active:bg-stone"
+                accessibilityLabel="Preview flow"
+              >
+                <Eye size={17} color={Palette.forest} />
+              </Pressable>
+              <Pressable
+                onPress={() => setSendLinkOpen(true)}
+                className="h-10 flex-row items-center gap-1 rounded-full bg-forest px-3.5 active:bg-forest-soft"
+              >
+                <Link2 size={14} color="#FFFFFF" />
+                <Text className="font-sans-semibold text-[12px] text-white">Send</Text>
+              </Pressable>
+            </View>
+          </View>
+        </ResponsiveContainer>
       </View>
 
       <ScrollView
         className="flex-1"
-        contentContainerStyle={{ padding: 20, paddingBottom: 56, gap: 16 }}
+        contentContainerStyle={{ paddingTop: 20, paddingBottom: 56 }}
         showsVerticalScrollIndicator={false}
       >
+        <ResponsiveContainer variant="reading" style={{ gap: 16 }}>
         <SegmentedControl<'steps' | 'settings'>
           value={tab}
           onChange={setTab}
@@ -865,6 +871,7 @@ function QualificationFlowEditorInner({ flow }: { flow: QualificationFlow }) {
             />
           </View>
         )}
+        </ResponsiveContainer>
       </ScrollView>
 
       {/* ADD STEP PICKER SHEET */}

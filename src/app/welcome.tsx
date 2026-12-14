@@ -38,6 +38,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { EmailVerificationCard } from '@/components/auth/EmailVerificationCard';
 import { NovaLifeLogo } from '@/components/ui/NovaLifeLogo';
+import { ResponsiveContainer, ResponsiveGrid } from '@/components/ui/ResponsiveContainer';
 import { ScrimOverlay } from '@/components/ui/ScrimOverlay';
 import {
   type FocusIconKey,
@@ -53,6 +54,7 @@ import {
   evaluatePasswordStrength,
   pickRecommendedFlowIdForGoals,
 } from '@/engine/authEngine';
+import { useResponsive } from '@/hooks/useResponsive';
 import { cn } from '@/lib/cn';
 import { useApp } from '@/store/AppContext';
 
@@ -92,7 +94,7 @@ function getFocusThumbnail(icon: FocusIconKey): ImageSource {
  * Pairs a real sunlit architectural backdrop and real clinician portraits
  * with an interactive live Today card so new members experience the real product immediately.
  */
-function EditorialWelcomeHero() {
+function EditorialWelcomeHero({ heroHeight = 176 }: { heroHeight?: number }) {
   const [doseLogged, setDoseLogged] = useState(false);
   const checkScale = useSharedValue(1);
 
@@ -119,7 +121,7 @@ function EditorialWelcomeHero() {
       {/* Full-bleed editorial atmosphere card with real care team presence */}
       <View
         style={{
-          height: 176,
+          height: heroHeight,
           shadowColor: '#0F1A14',
           shadowOffset: { width: 0, height: 10 },
           shadowOpacity: 0.1,
@@ -294,6 +296,9 @@ function EditorialWelcomeHero() {
 export default function WelcomeOnboardingScreen() {
   const router = useRouter();
   const { state, isAuthenticated, completeWelcome, signUpAccount } = useApp();
+  const { isTablet, isLandscape, isShortHeight, safeWidth } = useResponsive();
+  const useWideSplitWelcome = isTablet && (isLandscape || safeWidth >= 820);
+  const welcomeHeroHeight = useWideSplitWelcome ? 210 : isTablet ? 220 : isShortHeight ? 148 : 176;
 
   const [step, setStep] = useState<WelcomeStep>(0);
   const [selectedGoals, setSelectedGoals] = useState<string[]>([
@@ -394,7 +399,7 @@ export default function WelcomeOnboardingScreen() {
   };
 
   return (
-    <SafeAreaView className="flex-1 bg-surface" edges={['top', 'bottom']}>
+    <SafeAreaView className="flex-1 bg-surface" edges={['top', 'bottom', 'left', 'right']}>
       <StatusBar style="dark" />
 
       {/* STEP 0: EDITORIAL PHOTOGRAPHY-LED WELCOME */}
@@ -403,80 +408,149 @@ export default function WelcomeOnboardingScreen() {
           key="welcome-step-0"
           entering={FadeIn.duration(280)}
           exiting={FadeOut.duration(160)}
-          className="flex-1 justify-between px-6 pb-5 pt-2.5"
+          className="flex-1"
         >
-          {/* Top Bar: Minimal Brand Lockup + Sign In */}
-          <View className="flex-row items-center justify-between">
-            <View className="flex-row items-center gap-2.5">
-              <NovaLifeLogo size={30} />
-              <Text className="font-sans-semibold text-[16px] tracking-[-0.2px] text-ink">
-                NovaLife
-              </Text>
+          <ResponsiveContainer
+            variant={useWideSplitWelcome ? 'standard' : 'narrow'}
+            safeHorizontal={false}
+            fill
+            style={{ justifyContent: 'space-between', paddingTop: isTablet ? 18 : 10, paddingBottom: isTablet ? 24 : 20 }}
+          >
+            {/* Top Bar: Minimal Brand Lockup + Sign In */}
+            <View className="flex-row items-center justify-between">
+              <View className="flex-row items-center gap-2.5">
+                <NovaLifeLogo size={30} />
+                <Text className="font-sans-semibold text-[16px] tracking-[-0.2px] text-ink">
+                  NovaLife
+                </Text>
+              </View>
+
+              <Pressable
+                onPress={() => handleOpenSignIn()}
+                hitSlop={10}
+                accessibilityRole="button"
+                accessibilityLabel="Sign in to an existing account"
+                className="py-1.5 pl-3 active:opacity-60"
+              >
+                <Text className="font-sans-semibold text-[14.5px] text-ink-secondary">Sign in</Text>
+              </Pressable>
             </View>
 
-            <Pressable
-              onPress={() => handleOpenSignIn()}
-              hitSlop={10}
-              accessibilityRole="button"
-              accessibilityLabel="Sign in to an existing account"
-              className="py-1.5 pl-3 active:opacity-60"
-            >
-              <Text className="font-sans-semibold text-[14.5px] text-ink-secondary">Sign in</Text>
-            </Pressable>
-          </View>
+            {useWideSplitWelcome ? (
+              /* iPad Landscape / Wide Split Layout: Hero on Left, Editorial Copy & CTAs on Right */
+              <ScrollView
+                className="flex-1"
+                contentContainerStyle={{ flexGrow: 1, justifyContent: 'center', paddingVertical: 20 }}
+                showsVerticalScrollIndicator={false}
+              >
+                <View className="flex-row items-center gap-10">
+                  <Animated.View
+                    entering={FadeInDown.delay(60).duration(360).easing(Easing.out(Easing.cubic))}
+                    style={{ flex: 1.05 }}
+                  >
+                    <EditorialWelcomeHero heroHeight={welcomeHeroHeight} />
+                  </Animated.View>
 
-          {/* Middle Section: Editorial Hero + Interactive Product Snippet + Copy */}
-          <ScrollView
-            className="flex-1"
-            contentContainerStyle={{ flexGrow: 1, justifyContent: 'center', paddingVertical: 16 }}
-            showsVerticalScrollIndicator={false}
-          >
-            <Animated.View
-              entering={FadeInDown.delay(60).duration(360).easing(Easing.out(Easing.cubic))}
-            >
-              <EditorialWelcomeHero />
-            </Animated.View>
+                  <Animated.View
+                    entering={FadeInDown.delay(130).duration(380).easing(Easing.out(Easing.cubic))}
+                    style={{ flex: 0.95 }}
+                    className="gap-6"
+                  >
+                    <View>
+                      <Text className="font-serif text-[42px] leading-[48px] tracking-[-0.6px] text-ink">
+                        Your daily protocol,{'\n'}personally delivered.
+                      </Text>
 
-            <Animated.View
-              entering={FadeInDown.delay(130).duration(380).easing(Easing.out(Easing.cubic))}
-              className="mt-6"
-            >
-              <Text className="font-serif text-[34px] leading-[40px] tracking-[-0.6px] text-ink">
-                Your daily protocol,{'\n'}personally delivered.
-              </Text>
+                      <Text className="mt-3 font-sans text-[16px] leading-[24px] text-ink-secondary">
+                        Precision peptides, daily rituals, and mobile registered nurses — guided
+                        directly by Sir Larry’s care team.
+                      </Text>
+                    </View>
 
-              <Text className="mt-2.5 max-w-[330px] font-sans text-[15px] leading-[22px] text-ink-secondary">
-                Precision peptides, daily rituals, and mobile registered nurses — guided directly
-                by Sir Larry’s care team.
-              </Text>
-            </Animated.View>
-          </ScrollView>
+                    <View className="gap-3">
+                      <Pressable
+                        onPress={() => {
+                          hapticLight();
+                          setStep(1);
+                        }}
+                        accessibilityRole="button"
+                        accessibilityLabel="Get started"
+                        className="h-[54px] w-full items-center justify-center rounded-full bg-forest active:bg-forest-soft"
+                      >
+                        <Text className="font-sans-semibold text-[16px] text-white">Get started</Text>
+                      </Pressable>
 
-          {/* Bottom-Anchored Action Zone */}
-          <View className="gap-2.5 pt-2">
-            <Pressable
-              onPress={() => {
-                hapticLight();
-                setStep(1);
-              }}
-              accessibilityRole="button"
-              accessibilityLabel="Get started"
-              className="h-[54px] w-full items-center justify-center rounded-full bg-forest active:bg-forest-soft"
-            >
-              <Text className="font-sans-semibold text-[16px] text-white">Get started</Text>
-            </Pressable>
+                      <Pressable
+                        onPress={() => handleOpenSignIn()}
+                        accessibilityRole="button"
+                        accessibilityLabel="Sign in to existing account"
+                        className="h-[48px] w-full items-center justify-center rounded-full bg-stone active:bg-border"
+                      >
+                        <Text className="font-sans-semibold text-[15px] text-ink">
+                          I already have an account
+                        </Text>
+                      </Pressable>
+                    </View>
+                  </Animated.View>
+                </View>
+              </ScrollView>
+            ) : (
+              <>
+                {/* Middle Section: Editorial Hero + Interactive Product Snippet + Copy */}
+                <ScrollView
+                  className="flex-1"
+                  contentContainerStyle={{ flexGrow: 1, justifyContent: 'center', paddingVertical: 16 }}
+                  showsVerticalScrollIndicator={false}
+                >
+                  <Animated.View
+                    entering={FadeInDown.delay(60).duration(360).easing(Easing.out(Easing.cubic))}
+                  >
+                    <EditorialWelcomeHero heroHeight={welcomeHeroHeight} />
+                  </Animated.View>
 
-            <Pressable
-              onPress={() => handleOpenSignIn()}
-              accessibilityRole="button"
-              accessibilityLabel="Sign in to existing account"
-              className="h-[48px] w-full items-center justify-center rounded-full bg-stone active:bg-border"
-            >
-              <Text className="font-sans-semibold text-[15px] text-ink">
-                I already have an account
-              </Text>
-            </Pressable>
-          </View>
+                  <Animated.View
+                    entering={FadeInDown.delay(130).duration(380).easing(Easing.out(Easing.cubic))}
+                    className="mt-6"
+                  >
+                    <Text className="font-serif text-[34px] leading-[40px] tracking-[-0.6px] text-ink">
+                      Your daily protocol,{'\n'}personally delivered.
+                    </Text>
+
+                    <Text className="mt-2.5 max-w-[380px] font-sans text-[15px] leading-[22px] text-ink-secondary">
+                      Precision peptides, daily rituals, and mobile registered nurses — guided
+                      directly by Sir Larry’s care team.
+                    </Text>
+                  </Animated.View>
+                </ScrollView>
+
+                {/* Bottom-Anchored Action Zone */}
+                <View className="gap-2.5 pt-2">
+                  <Pressable
+                    onPress={() => {
+                      hapticLight();
+                      setStep(1);
+                    }}
+                    accessibilityRole="button"
+                    accessibilityLabel="Get started"
+                    className="h-[54px] w-full items-center justify-center rounded-full bg-forest active:bg-forest-soft"
+                  >
+                    <Text className="font-sans-semibold text-[16px] text-white">Get started</Text>
+                  </Pressable>
+
+                  <Pressable
+                    onPress={() => handleOpenSignIn()}
+                    accessibilityRole="button"
+                    accessibilityLabel="Sign in to existing account"
+                    className="h-[48px] w-full items-center justify-center rounded-full bg-stone active:bg-border"
+                  >
+                    <Text className="font-sans-semibold text-[15px] text-ink">
+                      I already have an account
+                    </Text>
+                  </Pressable>
+                </View>
+              </>
+            )}
+          </ResponsiveContainer>
         </Animated.View>
       ) : null}
 
@@ -489,111 +563,119 @@ export default function WelcomeOnboardingScreen() {
           className="flex-1 justify-between"
         >
           {/* Minimal Header Chrome */}
-          <View className="flex-row items-center justify-between px-6 pb-2 pt-3">
-            <Pressable
-              onPress={() => {
-                hapticLight();
-                setStep(0);
-              }}
-              hitSlop={10}
-              accessibilityRole="button"
-              accessibilityLabel="Back"
-              className="h-10 w-10 items-center justify-center rounded-full bg-stone active:bg-border"
-            >
-              <ArrowLeft size={17} color={Palette.ink} />
-            </Pressable>
+          <ResponsiveContainer variant="reading" safeHorizontal={false}>
+            <View className="flex-row items-center justify-between pb-2 pt-3">
+              <Pressable
+                onPress={() => {
+                  hapticLight();
+                  setStep(0);
+                }}
+                hitSlop={10}
+                accessibilityRole="button"
+                accessibilityLabel="Back"
+                className="h-10 w-10 items-center justify-center rounded-full bg-stone active:bg-border"
+              >
+                <ArrowLeft size={17} color={Palette.ink} />
+              </Pressable>
 
-            <Text className="font-sans-semibold text-[11px] uppercase tracking-[0.9px] text-ink-muted">
-              Step 1 of 2
-            </Text>
+              <Text className="font-sans-semibold text-[11px] uppercase tracking-[0.9px] text-ink-muted">
+                Step 1 of 2
+              </Text>
 
-            <Pressable
-              onPress={() => handleOpenSignIn()}
-              hitSlop={10}
-              accessibilityRole="button"
-              accessibilityLabel="Sign in"
-              className="py-1.5 pl-3 active:opacity-60"
-            >
-              <Text className="font-sans-semibold text-[14px] text-brand-700">Sign in</Text>
-            </Pressable>
-          </View>
+              <Pressable
+                onPress={() => handleOpenSignIn()}
+                hitSlop={10}
+                accessibilityRole="button"
+                accessibilityLabel="Sign in"
+                className="py-1.5 pl-3 active:opacity-60"
+              >
+                <Text className="font-sans-semibold text-[14px] text-brand-700">Sign in</Text>
+              </Pressable>
+            </View>
+          </ResponsiveContainer>
 
           <ScrollView
-            className="flex-1 px-6"
+            className="flex-1"
             showsVerticalScrollIndicator={false}
             contentContainerStyle={{ paddingTop: 10, paddingBottom: 20 }}
           >
-            <Text className="font-serif text-[32px] leading-[38px] tracking-[-0.5px] text-ink">
-              What are you{'\n'}focusing on?
-            </Text>
-            <Text className="mt-2 font-sans text-[15px] leading-[21px] text-ink-secondary">
-              Select one or more. We’ll personalize your account and clinical assessment with Sir
-              Larry.
-            </Text>
+            <ResponsiveContainer variant="reading" safeHorizontal={false}>
+              <Text className="font-serif text-[32px] leading-[38px] tracking-[-0.5px] text-ink">
+                What are you{'\n'}focusing on?
+              </Text>
+              <Text className="mt-2 font-sans text-[15px] leading-[21px] text-ink-secondary">
+                Select one or more. We’ll personalize your account and clinical assessment with Sir
+                Larry.
+              </Text>
 
-            <View className="mt-6 gap-2.5">
-              {WELCOME_FOCUS_OPTIONS.map((option) => {
-                const selected = selectedGoals.includes(option.intakeGoal);
-                return (
-                  <Pressable
-                    key={option.intakeGoal}
-                    onPress={() => toggleGoal(option.intakeGoal)}
-                    accessibilityRole="checkbox"
-                    accessibilityState={{ checked: selected }}
-                    accessibilityLabel={option.label}
-                    className={`flex-row items-center gap-3.5 rounded-[20px] border p-3 active:opacity-90 ${
-                      selected
-                        ? 'border-forest bg-brand-50/75'
-                        : 'border-border/80 bg-white'
-                    }`}
-                  >
-                    <View className="h-12 w-12 overflow-hidden rounded-[14px] border border-border/60 bg-stone">
-                      <Image
-                        source={getFocusThumbnail(option.icon)}
-                        contentFit="cover"
-                        transition={200}
-                        style={{ width: '100%', height: '100%' }}
-                      />
-                    </View>
+              <View className="mt-6">
+                <ResponsiveGrid columns={2} gap={10}>
+                  {WELCOME_FOCUS_OPTIONS.map((option) => {
+                    const selected = selectedGoals.includes(option.intakeGoal);
+                    return (
+                      <Pressable
+                        key={option.intakeGoal}
+                        onPress={() => toggleGoal(option.intakeGoal)}
+                        accessibilityRole="checkbox"
+                        accessibilityState={{ checked: selected }}
+                        accessibilityLabel={option.label}
+                        className={`flex-row items-center gap-3.5 rounded-[20px] border p-3 active:opacity-90 ${
+                          selected
+                            ? 'border-forest bg-brand-50/75'
+                            : 'border-border/80 bg-white'
+                        }`}
+                      >
+                        <View className="h-12 w-12 overflow-hidden rounded-[14px] border border-border/60 bg-stone">
+                          <Image
+                            source={getFocusThumbnail(option.icon)}
+                            contentFit="cover"
+                            transition={200}
+                            style={{ width: '100%', height: '100%' }}
+                          />
+                        </View>
 
-                    <View className="flex-1 pr-1">
-                      <Text className="font-sans-semibold text-[15px] text-ink">
-                        {option.label}
-                      </Text>
-                      <Text className="mt-0.5 font-sans text-[12.5px] text-ink-secondary">
-                        {option.caption}
-                      </Text>
-                    </View>
+                        <View className="flex-1 pr-1">
+                          <Text className="font-sans-semibold text-[15px] text-ink">
+                            {option.label}
+                          </Text>
+                          <Text className="mt-0.5 font-sans text-[12.5px] text-ink-secondary">
+                            {option.caption}
+                          </Text>
+                        </View>
 
-                    <View
-                      style={{
-                        backgroundColor: selected ? Palette.forest : '#FFFFFF',
-                        borderColor: selected ? Palette.forest : '#CFC9BC',
-                        borderWidth: 1.5,
-                      }}
-                      className="mr-1 h-6 w-6 items-center justify-center rounded-full"
-                    >
-                      {selected ? <Check size={13} color="#FFFFFF" strokeWidth={2.8} /> : null}
-                    </View>
-                  </Pressable>
-                );
-              })}
-            </View>
+                        <View
+                          style={{
+                            backgroundColor: selected ? Palette.forest : '#FFFFFF',
+                            borderColor: selected ? Palette.forest : '#CFC9BC',
+                            borderWidth: 1.5,
+                          }}
+                          className="mr-1 h-6 w-6 items-center justify-center rounded-full"
+                        >
+                          {selected ? <Check size={13} color="#FFFFFF" strokeWidth={2.8} /> : null}
+                        </View>
+                      </Pressable>
+                    );
+                  })}
+                </ResponsiveGrid>
+              </View>
+            </ResponsiveContainer>
           </ScrollView>
 
           {/* Bottom-Anchored Action Zone */}
-          <View className="border-t border-border/80 bg-surface px-6 pb-5 pt-4">
-            <Pressable
-              onPress={handleProceedFromGoals}
-              accessibilityRole="button"
-              accessibilityLabel="Continue to account setup"
-              className="h-[54px] w-full flex-row items-center justify-center gap-2 rounded-full bg-forest active:bg-forest-soft"
-            >
-              <Text className="font-sans-semibold text-[16px] text-white">
-                {isAuthenticated ? 'Continue to Qualification' : 'Continue'}
-              </Text>
-              <ArrowRight size={17} color="#FFFFFF" />
-            </Pressable>
+          <View className="border-t border-border/80 bg-surface pb-5 pt-4">
+            <ResponsiveContainer variant="reading" safeHorizontal={false}>
+              <Pressable
+                onPress={handleProceedFromGoals}
+                accessibilityRole="button"
+                accessibilityLabel="Continue to account setup"
+                className="h-[54px] w-full flex-row items-center justify-center gap-2 rounded-full bg-forest active:bg-forest-soft"
+              >
+                <Text className="font-sans-semibold text-[16px] text-white">
+                  {isAuthenticated ? 'Continue to Qualification' : 'Continue'}
+                </Text>
+                <ArrowRight size={17} color="#FFFFFF" />
+              </Pressable>
+            </ResponsiveContainer>
           </View>
         </Animated.View>
       ) : null}
@@ -611,45 +693,48 @@ export default function WelcomeOnboardingScreen() {
             className="flex-1 justify-between"
           >
             {/* Header */}
-            <View className="flex-row items-center justify-between px-6 pb-2 pt-3">
-              <Pressable
-                onPress={() => {
-                  hapticLight();
-                  if (awaitingEmailVerification) {
-                    setAwaitingEmailVerification(false);
-                  } else {
-                    setStep(1);
-                  }
-                }}
-                hitSlop={10}
-                accessibilityRole="button"
-                accessibilityLabel="Back"
-                className="h-10 w-10 items-center justify-center rounded-full bg-stone active:bg-border"
-              >
-                <ArrowLeft size={17} color={Palette.ink} />
-              </Pressable>
+            <ResponsiveContainer variant="narrow" safeHorizontal={false}>
+              <View className="flex-row items-center justify-between pb-2 pt-3">
+                <Pressable
+                  onPress={() => {
+                    hapticLight();
+                    if (awaitingEmailVerification) {
+                      setAwaitingEmailVerification(false);
+                    } else {
+                      setStep(1);
+                    }
+                  }}
+                  hitSlop={10}
+                  accessibilityRole="button"
+                  accessibilityLabel="Back"
+                  className="h-10 w-10 items-center justify-center rounded-full bg-stone active:bg-border"
+                >
+                  <ArrowLeft size={17} color={Palette.ink} />
+                </Pressable>
 
-              <Text className="font-sans-semibold text-[11px] uppercase tracking-[0.9px] text-ink-muted">
-                Step 2 of 2
-              </Text>
+                <Text className="font-sans-semibold text-[11px] uppercase tracking-[0.9px] text-ink-muted">
+                  Step 2 of 2
+                </Text>
 
-              <Pressable
-                onPress={() => handleOpenSignIn(email.trim() || undefined)}
-                hitSlop={10}
-                accessibilityRole="button"
-                accessibilityLabel="Sign in"
-                className="py-1.5 pl-3 active:opacity-60"
-              >
-                <Text className="font-sans-semibold text-[14px] text-brand-700">Sign in</Text>
-              </Pressable>
-            </View>
+                <Pressable
+                  onPress={() => handleOpenSignIn(email.trim() || undefined)}
+                  hitSlop={10}
+                  accessibilityRole="button"
+                  accessibilityLabel="Sign in"
+                  className="py-1.5 pl-3 active:opacity-60"
+                >
+                  <Text className="font-sans-semibold text-[14px] text-brand-700">Sign in</Text>
+                </Pressable>
+              </View>
+            </ResponsiveContainer>
 
             <ScrollView
-              className="flex-1 px-6"
+              className="flex-1"
               showsVerticalScrollIndicator={false}
               keyboardShouldPersistTaps="handled"
-              contentContainerStyle={{ paddingTop: 10, paddingBottom: 28, gap: 18 }}
+              contentContainerStyle={{ paddingTop: 10, paddingBottom: 28 }}
             >
+              <ResponsiveContainer variant="narrow" safeHorizontal={false} style={{ gap: 18 }}>
               {awaitingEmailVerification ? (
                 <EmailVerificationCard
                   email={email.trim().toLowerCase()}
@@ -841,55 +926,58 @@ export default function WelcomeOnboardingScreen() {
                   </View>
                 </>
               )}
+              </ResponsiveContainer>
             </ScrollView>
 
             {/* Bottom-Anchored Action Zone */}
             {!awaitingEmailVerification ? (
-              <View className="border-t border-border/80 bg-surface px-6 pb-5 pt-4">
-                <Pressable
-                  onPress={handleCreateOnboardingAccount}
-                  disabled={
-                    creatingAccount ||
-                    !fullName.trim() ||
-                    !email.trim() ||
-                    password.length < 6
-                  }
-                  accessibilityRole="button"
-                  accessibilityLabel="Create account and continue to qualification"
-                  className={cn(
-                    'h-[54px] w-full flex-row items-center justify-center gap-2 rounded-full bg-forest active:bg-forest-soft',
-                    (creatingAccount ||
+              <View className="border-t border-border/80 bg-surface pb-5 pt-4">
+                <ResponsiveContainer variant="narrow" safeHorizontal={false}>
+                  <Pressable
+                    onPress={handleCreateOnboardingAccount}
+                    disabled={
+                      creatingAccount ||
                       !fullName.trim() ||
                       !email.trim() ||
-                      password.length < 6) &&
-                      'opacity-45',
-                  )}
-                >
-                  {creatingAccount ? (
-                    <ActivityIndicator size="small" color="#FFFFFF" />
-                  ) : (
-                    <>
-                      <Text className="font-sans-semibold text-[16px] text-white">
-                        Create Account & Continue
-                      </Text>
-                      <ArrowRight size={17} color="#FFFFFF" />
-                    </>
-                  )}
-                </Pressable>
+                      password.length < 6
+                    }
+                    accessibilityRole="button"
+                    accessibilityLabel="Create account and continue to qualification"
+                    className={cn(
+                      'h-[54px] w-full flex-row items-center justify-center gap-2 rounded-full bg-forest active:bg-forest-soft',
+                      (creatingAccount ||
+                        !fullName.trim() ||
+                        !email.trim() ||
+                        password.length < 6) &&
+                        'opacity-45',
+                    )}
+                  >
+                    {creatingAccount ? (
+                      <ActivityIndicator size="small" color="#FFFFFF" />
+                    ) : (
+                      <>
+                        <Text className="font-sans-semibold text-[16px] text-white">
+                          Create Account & Continue
+                        </Text>
+                        <ArrowRight size={17} color="#FFFFFF" />
+                      </>
+                    )}
+                  </Pressable>
 
-                <Pressable
-                  onPress={() => {
-                    hapticLight();
-                    navigateToQualification();
-                  }}
-                  accessibilityRole="button"
-                  accessibilityLabel="Complete clinical assessment before creating account"
-                  className="mt-2 items-center py-2 active:opacity-65"
-                >
-                  <Text className="font-sans-medium text-[13.5px] text-ink-muted">
-                    Start assessment first · create account at end
-                  </Text>
-                </Pressable>
+                  <Pressable
+                    onPress={() => {
+                      hapticLight();
+                      navigateToQualification();
+                    }}
+                    accessibilityRole="button"
+                    accessibilityLabel="Complete clinical assessment before creating account"
+                    className="mt-2 items-center py-2 active:opacity-65"
+                  >
+                    <Text className="font-sans-medium text-[13.5px] text-ink-muted">
+                      Start assessment first · create account at end
+                    </Text>
+                  </Pressable>
+                </ResponsiveContainer>
               </View>
             ) : null}
           </Animated.View>

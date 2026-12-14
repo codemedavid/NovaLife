@@ -13,6 +13,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Badge } from '@/components/ui/Badge';
 import { ConciergeMessageSheet } from '@/components/ui/ConciergeMessageSheet';
+import { ResponsiveContainer } from '@/components/ui/ResponsiveContainer';
 import { ScreenHeader } from '@/components/ui/ScreenHeader';
 import { SegmentedControl } from '@/components/ui/SegmentedControl';
 import { getNursePortrait, getSirLarryPortrait } from '@/constants/mediaCatalog';
@@ -22,6 +23,7 @@ import {
   getTotalUnreadCount,
   listVisibleThreads,
 } from '@/engine/messagingEngine';
+import { useResponsive } from '@/hooks/useResponsive';
 import { triggerHaptic } from '@/lib/conciergeActions';
 import { useApp } from '@/store/AppContext';
 import type { MessageParticipantRole, MessageThreadKind, ThreadListItem } from '@/types/messaging';
@@ -42,6 +44,7 @@ interface ActiveThreadTarget {
 
 export function MessagingInboxScreen({ role }: MessagingInboxScreenProps) {
   const { state, activeClient, activeNurse } = useApp();
+  const { tabBarBottomClearance } = useResponsive();
   const [providerFilter, setProviderFilter] = useState<'all' | 'direct' | 'oversight'>('all');
   const [searchQuery, setSearchQuery] = useState('');
   const [activeTarget, setActiveTarget] = useState<ActiveThreadTarget | null>(null);
@@ -175,15 +178,16 @@ export function MessagingInboxScreen({ role }: MessagingInboxScreenProps) {
     <SafeAreaView edges={['top']} className="flex-1 bg-surface">
       <ScrollView
         className="flex-1"
-        contentContainerStyle={{ paddingBottom: 120 }}
+        contentContainerStyle={{ paddingBottom: tabBarBottomClearance }}
         showsVerticalScrollIndicator={false}
       >
         <ScreenHeader
           title={headerMeta.title}
           subtitle={headerMeta.subtitle}
+          containerVariant="reading"
         />
 
-        <View className="gap-5 px-5 pt-1">
+        <ResponsiveContainer variant="reading" style={{ gap: 20, paddingTop: 4 }}>
           {/* Clean Search Bar */}
           <View className="flex-row items-center gap-2.5 rounded-2xl border border-border bg-white px-3.5 py-2.5">
             <Search size={16} color={Palette.inkMuted} />
@@ -515,7 +519,7 @@ export function MessagingInboxScreen({ role }: MessagingInboxScreenProps) {
               </View>
             )}
           </View>
-        </View>
+        </ResponsiveContainer>
       </ScrollView>
 
       <ConciergeMessageSheet

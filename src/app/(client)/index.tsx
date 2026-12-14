@@ -40,6 +40,7 @@ import { Button } from '@/components/ui/Button';
 import { ConciergeMessageSheet } from '@/components/ui/ConciergeMessageSheet';
 import { DetailSheet } from '@/components/ui/DetailSheet';
 import { InsetGroup } from '@/components/ui/InsetGroup';
+import { ResponsiveContainer } from '@/components/ui/ResponsiveContainer';
 import { ScrimOverlay } from '@/components/ui/ScrimOverlay';
 import { SectionHeader } from '@/components/ui/SectionHeader';
 import { TodayHeader } from '@/components/ui/TodayHeader';
@@ -65,6 +66,7 @@ import {
   getCareContact,
   openMapsForLocation,
 } from '@/lib/conciergeActions';
+import { useResponsive } from '@/hooks/useResponsive';
 import { useApp } from '@/store/AppContext';
 import type { Appointment, LogStatus, ProgramLogEntry, TimeWindow } from '@/types/domain';
 
@@ -174,6 +176,7 @@ export default function ClientTodayScreen() {
     activatePeptideFromIntro,
     upsertEnrollmentOverride,
   } = useApp();
+  const { isTablet, tabBarBottomClearance } = useResponsive();
 
   const todayISO = useMemo(() => toISODate(), []);
   const [selectedDateISO, setSelectedDateISO] = useState<string>(todayISO);
@@ -626,7 +629,7 @@ export default function ClientTodayScreen() {
       <ScrollView
         className="flex-1"
         contentInsetAdjustmentBehavior="automatic"
-        contentContainerStyle={{ paddingBottom: 112 }}
+        contentContainerStyle={{ paddingBottom: tabBarBottomClearance }}
         showsVerticalScrollIndicator={false}
       >
         <TodayHeader
@@ -649,7 +652,7 @@ export default function ClientTodayScreen() {
           }
         />
 
-        <View className="gap-5 px-5">
+        <ResponsiveContainer style={{ gap: isTablet ? 24 : 20 }}>
           {/* FAMILIAR 7-DAY WEEK STRIP */}
           <WeekDateStrip
             days={weekDays}
@@ -660,72 +663,193 @@ export default function ClientTodayScreen() {
             }}
           />
 
-          {/* PENDING QUALIFICATION STATE */}
-          {activeClient.status === 'pending_review' ? (
-            <View className="gap-4 rounded-[26px] border border-border bg-white p-6">
-              <View className="flex-row items-center gap-3">
-                <Image
-                  source={getSirLarryPortrait()}
-                  contentFit="cover"
-                  contentPosition="top"
-                  style={{ width: 48, height: 48, borderRadius: 24 }}
-                />
-                <View className="flex-1 gap-1">
-                  <View className="flex-row items-center gap-1.5">
-                    <ShieldCheck size={15} color={Palette.amberText} />
-                    <Badge
-                      label={
-                        activeClient.intake.structuredQualification
-                          ? 'Under Clinical Review'
-                          : 'Action Needed'
-                      }
-                      tone={activeClient.intake.structuredQualification ? 'amber' : 'blue'}
+          {/* HERO ROW: Side-by-side on iPad when a secondary briefing is present */}
+          <View
+            style={
+              isTablet && secondaryBriefing && activeClient.status !== 'pending_review'
+                ? { flexDirection: 'row', gap: 18, alignItems: 'stretch' }
+                : { gap: 20 }
+            }
+          >
+            <View
+              style={
+                isTablet && secondaryBriefing && activeClient.status !== 'pending_review'
+                  ? { flex: 1.15 }
+                  : undefined
+              }
+            >
+              {/* PENDING QUALIFICATION STATE */}
+              {activeClient.status === 'pending_review' ? (
+                <View className="gap-4 rounded-[26px] border border-border bg-white p-6">
+                  <View className="flex-row items-center gap-3">
+                    <Image
+                      source={getSirLarryPortrait()}
+                      contentFit="cover"
+                      contentPosition="top"
+                      style={{ width: 48, height: 48, borderRadius: 24 }}
                     />
+                    <View className="flex-1 gap-1">
+                      <View className="flex-row items-center gap-1.5">
+                        <ShieldCheck size={15} color={Palette.amberText} />
+                        <Badge
+                          label={
+                            activeClient.intake.structuredQualification
+                              ? 'Under Clinical Review'
+                              : 'Action Needed'
+                          }
+                          tone={activeClient.intake.structuredQualification ? 'amber' : 'blue'}
+                        />
+                      </View>
+                      <Text className="font-sans-medium text-[12.5px] text-ink-secondary">
+                        Sir Larry, NP · Clinical Director
+                      </Text>
+                    </View>
                   </View>
-                  <Text className="font-sans-medium text-[12.5px] text-ink-secondary">
-                    Sir Larry, NP · Clinical Director
+                  <Text className="font-serif text-[26px] leading-[32px] text-ink">
+                    {activeClient.intake.structuredQualification
+                      ? 'Sir Larry is reviewing your intake'
+                      : `Welcome, ${clientFirstName} — complete your clinical assessment`}
                   </Text>
+                  <Text className="font-sans text-[15px] leading-[22px] text-ink-secondary">
+                    {activeClient.intake.structuredQualification
+                      ? 'Once approved, your personalized daily plan, video briefings, and mobile nurse visits will appear right here.'
+                      : 'Your NovaLife account is ready. Share your baseline goals and clinical safety answers (~2 min) so Sir Larry can unlock your protocol.'}
+                  </Text>
+                  {!activeClient.intake.structuredQualification ? (
+                    <Button
+                      label="Start Clinical Assessment"
+                      fullWidth
+                      onPress={() =>
+                        router.push({
+                          pathname: '/onboarding-intake',
+                          params:
+                            activeClient.intake.primaryGoals.length > 0
+                              ? { goals: activeClient.intake.primaryGoals.join('|') }
+                              : undefined,
+                        })
+                      }
+                    />
+                  ) : null}
+                  <Button
+                    label="Preview Sir Larry Approval View"
+                    variant="outline"
+                    fullWidth
+                    onPress={() => {
+                      setRole('provider');
+                      router.replace('/(provider)');
+                    }}
+                  />
                 </View>
-              </View>
-              <Text className="font-serif text-[26px] leading-[32px] text-ink">
-                {activeClient.intake.structuredQualification
-                  ? 'Sir Larry is reviewing your intake'
-                  : `Welcome, ${clientFirstName} — complete your clinical assessment`}
-              </Text>
-              <Text className="font-sans text-[15px] leading-[22px] text-ink-secondary">
-                {activeClient.intake.structuredQualification
-                  ? 'Once approved, your personalized daily plan, video briefings, and mobile nurse visits will appear right here.'
-                  : 'Your NovaLife account is ready. Share your baseline goals and clinical safety answers (~2 min) so Sir Larry can unlock your protocol.'}
-              </Text>
-              {!activeClient.intake.structuredQualification ? (
-                <Button
-                  label="Start Clinical Assessment"
-                  fullWidth
-                  onPress={() =>
-                    router.push({
-                      pathname: '/onboarding-intake',
-                      params:
-                        activeClient.intake.primaryGoals.length > 0
-                          ? { goals: activeClient.intake.primaryGoals.join('|') }
-                          : undefined,
-                    })
-                  }
-                />
-              ) : null}
-              <Button
-                label="Preview Sir Larry Approval View"
-                variant="outline"
-                fullWidth
-                onPress={() => {
-                  setRole('provider');
-                  router.replace('/(provider)');
-                }}
-              />
+              ) : (
+                /* SINGLE HUMAN-ANCHORED "ONE BIG THING" FOCUS CARD */
+                <UpNextFocusCard {...focusCardProps} />
+              )}
             </View>
-          ) : (
-            /* SINGLE HUMAN-ANCHORED "ONE BIG THING" FOCUS CARD */
-            <UpNextFocusCard {...focusCardProps} />
-          )}
+
+            {/* CINEMATIC BRIEFING POSTER FROM SIR LARRY */}
+            {secondaryBriefing ? (
+              <View
+                style={
+                  isTablet && activeClient.status !== 'pending_review'
+                    ? { flex: 0.85 }
+                    : undefined
+                }
+                className="gap-2"
+              >
+                {!isTablet || activeClient.status === 'pending_review' ? (
+                  <Text className="px-0.5 font-sans-semibold text-[11px] uppercase tracking-[1px] text-ink-muted">
+                    {secondaryBriefing.block.blockType === 'peptide_intro'
+                      ? 'Ready to Unlock'
+                      : 'Briefing from Sir Larry'}
+                  </Text>
+                ) : null}
+                <Pressable
+                  onPress={() => {
+                    triggerLightHaptic();
+                    setSelectedAgendaKey(secondaryBriefing.key);
+                  }}
+                  accessibilityRole="button"
+                  accessibilityLabel={`Open ${secondaryBriefing.block.title}`}
+                  className="relative overflow-hidden rounded-[24px] bg-forest active:opacity-95"
+                  style={{
+                    height: isTablet && activeClient.status !== 'pending_review' ? undefined : isTablet ? 236 : 196,
+                    minHeight: isTablet && activeClient.status !== 'pending_review' ? 230 : undefined,
+                    flex: isTablet && activeClient.status !== 'pending_review' ? 1 : undefined,
+                    shadowColor: '#0F1A14',
+                    shadowOffset: { width: 0, height: 6 },
+                    shadowOpacity: 0.1,
+                    shadowRadius: 14,
+                    elevation: 3,
+                  }}
+                >
+                  <Image
+                    source={
+                      secondaryBriefing.block.blockType === 'peptide_intro'
+                        ? getRitualThumbnail(secondaryBriefing.block)
+                        : getSirLarryBriefingStill()
+                    }
+                    contentFit="cover"
+                    contentPosition="top"
+                    transition={250}
+                    style={StyleSheet.absoluteFill}
+                  />
+                  <ScrimOverlay variant="editorial" tint="#091912" />
+
+                  {/* Centered frosted Play circle for video briefings */}
+                  {secondaryBriefing.block.blockType === 'video_briefing' ? (
+                    <View
+                      pointerEvents="none"
+                      style={StyleSheet.absoluteFill}
+                      className="items-center justify-center pb-5"
+                    >
+                      <View
+                        style={{
+                          backgroundColor: 'rgba(246, 244, 239, 0.28)',
+                          borderColor: 'rgba(255, 255, 255, 0.45)',
+                          borderWidth: 1,
+                        }}
+                        className="h-14 w-14 items-center justify-center rounded-full"
+                      >
+                        <Play size={22} color="#FFFFFF" fill="#FFFFFF" style={{ marginLeft: 3 }} />
+                      </View>
+                    </View>
+                  ) : null}
+
+                  {/* Bottom overlay caption + duration */}
+                  <View className="flex-1 justify-end p-4">
+                    <View className="mb-1.5 flex-row items-center gap-2">
+                      <View
+                        style={{ backgroundColor: 'rgba(7, 20, 15, 0.65)' }}
+                        className="rounded-md px-2 py-0.5"
+                      >
+                        <Text
+                          style={{ fontVariant: ['tabular-nums'] }}
+                          className="font-sans-semibold text-[11px] text-white"
+                        >
+                          {secondaryBriefing.block.blockType === 'video_briefing'
+                            ? formatDurationMMSS(secondaryBriefing.block.payload.durationSec)
+                            : 'Peptide Intro'}
+                        </Text>
+                      </View>
+                      <Text numberOfLines={1} className="flex-1 font-sans-medium text-[12px] text-white/80">
+                        {secondaryBriefing.block.blockType === 'video_briefing'
+                          ? secondaryBriefing.block.payload.speaker
+                          : secondaryBriefing.block.blockType === 'peptide_intro'
+                            ? secondaryBriefing.block.payload.dosageOverview
+                            : secondaryBriefing.block.subtitle}
+                      </Text>
+                    </View>
+                    <Text
+                      numberOfLines={2}
+                      className="font-serif text-[21px] leading-[26px] text-white"
+                    >
+                      {secondaryBriefing.block.title}
+                    </Text>
+                  </View>
+                </Pressable>
+              </View>
+            ) : null}
+          </View>
 
           {/* SAFETY-CRITICAL DOSAGE OVERLAP ALERT (ONLY WHEN PRESENT) */}
           {agenda.conflicts.map((conflict) => (
@@ -744,98 +868,6 @@ export default function ClientTodayScreen() {
               </View>
             </View>
           ))}
-
-          {/* CINEMATIC 16:9 BRIEFING POSTER FROM SIR LARRY */}
-          {secondaryBriefing ? (
-            <View className="gap-2">
-              <Text className="px-0.5 font-sans-semibold text-[11px] uppercase tracking-[1px] text-ink-muted">
-                {secondaryBriefing.block.blockType === 'peptide_intro'
-                  ? 'Ready to Unlock'
-                  : 'Briefing from Sir Larry'}
-              </Text>
-              <Pressable
-                onPress={() => {
-                  triggerLightHaptic();
-                  setSelectedAgendaKey(secondaryBriefing.key);
-                }}
-                accessibilityRole="button"
-                accessibilityLabel={`Open ${secondaryBriefing.block.title}`}
-                className="relative h-[196px] overflow-hidden rounded-[24px] bg-forest active:opacity-95"
-                style={{
-                  shadowColor: '#0F1A14',
-                  shadowOffset: { width: 0, height: 6 },
-                  shadowOpacity: 0.1,
-                  shadowRadius: 14,
-                  elevation: 3,
-                }}
-              >
-                <Image
-                  source={
-                    secondaryBriefing.block.blockType === 'peptide_intro'
-                      ? getRitualThumbnail(secondaryBriefing.block)
-                      : getSirLarryBriefingStill()
-                  }
-                  contentFit="cover"
-                  contentPosition="top"
-                  transition={250}
-                  style={StyleSheet.absoluteFill}
-                />
-                <ScrimOverlay variant="editorial" tint="#091912" />
-
-                {/* Centered frosted Play circle for video briefings */}
-                {secondaryBriefing.block.blockType === 'video_briefing' ? (
-                  <View
-                    pointerEvents="none"
-                    style={StyleSheet.absoluteFill}
-                    className="items-center justify-center pb-5"
-                  >
-                    <View
-                      style={{
-                        backgroundColor: 'rgba(246, 244, 239, 0.28)',
-                        borderColor: 'rgba(255, 255, 255, 0.45)',
-                        borderWidth: 1,
-                      }}
-                      className="h-14 w-14 items-center justify-center rounded-full"
-                    >
-                      <Play size={22} color="#FFFFFF" fill="#FFFFFF" style={{ marginLeft: 3 }} />
-                    </View>
-                  </View>
-                ) : null}
-
-                {/* Bottom overlay caption + duration */}
-                <View className="flex-1 justify-end p-4">
-                  <View className="mb-1.5 flex-row items-center gap-2">
-                    <View
-                      style={{ backgroundColor: 'rgba(7, 20, 15, 0.65)' }}
-                      className="rounded-md px-2 py-0.5"
-                    >
-                      <Text
-                        style={{ fontVariant: ['tabular-nums'] }}
-                        className="font-sans-semibold text-[11px] text-white"
-                      >
-                        {secondaryBriefing.block.blockType === 'video_briefing'
-                          ? formatDurationMMSS(secondaryBriefing.block.payload.durationSec)
-                          : 'Peptide Intro'}
-                      </Text>
-                    </View>
-                    <Text className="font-sans-medium text-[12px] text-white/80">
-                      {secondaryBriefing.block.blockType === 'video_briefing'
-                        ? secondaryBriefing.block.payload.speaker
-                        : secondaryBriefing.block.blockType === 'peptide_intro'
-                          ? secondaryBriefing.block.payload.dosageOverview
-                          : secondaryBriefing.block.subtitle}
-                    </Text>
-                  </View>
-                  <Text
-                    numberOfLines={2}
-                    className="font-serif text-[21px] leading-[26px] text-white"
-                  >
-                    {secondaryBriefing.block.title}
-                  </Text>
-                </View>
-              </Pressable>
-            </View>
-          ) : null}
 
           {/* ONBOARDING CHECKLIST (WHEN STILL ONBOARDING) */}
           {activeClient.status === 'approved_onboarding' ? (
@@ -1151,7 +1183,7 @@ export default function ClientTodayScreen() {
               </InsetGroup>
             </View>
           ) : null}
-        </View>
+        </ResponsiveContainer>
       </ScrollView>
 
       {/* BLOCK DETAIL & LOGGING SHEET */}

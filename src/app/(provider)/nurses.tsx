@@ -37,6 +37,7 @@ import { ConciergeMessageSheet } from '@/components/ui/ConciergeMessageSheet';
 import { DetailSheet } from '@/components/ui/DetailSheet';
 import { InsetGroup } from '@/components/ui/InsetGroup';
 import { ListRow } from '@/components/ui/ListRow';
+import { ResponsiveContainer, ResponsiveGrid } from '@/components/ui/ResponsiveContainer';
 import { ScrimOverlay } from '@/components/ui/ScrimOverlay';
 import { SectionHeader } from '@/components/ui/SectionHeader';
 import { SegmentedControl } from '@/components/ui/SegmentedControl';
@@ -48,6 +49,7 @@ import {
   getSirLarryPortrait,
 } from '@/constants/mediaCatalog';
 import { Palette } from '@/constants/palette';
+import { useResponsive } from '@/hooks/useResponsive';
 import { cn } from '@/lib/cn';
 import { dialCareContact, getCareContact } from '@/lib/conciergeActions';
 import { useApp } from '@/store/AppContext';
@@ -81,6 +83,7 @@ export default function ProviderDispatchScreen() {
     setRole,
     setActiveNurseId,
   } = useApp();
+  const { tabBarBottomClearance } = useResponsive();
 
   const [tab, setTab] = useState<DispatchTab>('visits');
   const [visitFilter, setVisitFilter] = useState<VisitFilter>('upcoming');
@@ -248,13 +251,14 @@ export default function ProviderDispatchScreen() {
     <SafeAreaView className="flex-1 bg-surface" edges={['top']}>
       <ScrollView
         className="flex-1"
-        contentContainerStyle={{ paddingBottom: 112 }}
+        contentContainerStyle={{ paddingBottom: tabBarBottomClearance }}
         showsVerticalScrollIndicator={false}
         keyboardShouldPersistTaps="handled"
       >
         <TodayHeader
           eyebrow={`${upcomingVisitsCount} active visits · ${availableNursesCount}/${state.nurses.length} nurses ready`}
           title="Dispatch"
+          containerVariant="wide"
           rightAction={
             <Pressable
               onPress={() => (tab === 'visits' ? setScheduleVisitOpen(true) : openAddNurse())}
@@ -270,7 +274,7 @@ export default function ProviderDispatchScreen() {
           }
         />
 
-        <View className="gap-4 px-5 pt-1">
+        <ResponsiveContainer variant="wide" style={{ gap: 16, paddingTop: 4 }}>
           <SegmentedControl<DispatchTab>
             value={tab}
             onChange={(next) => {
@@ -298,8 +302,12 @@ export default function ProviderDispatchScreen() {
              ============================================================== */}
           {tab === 'visits' ? (
             <View className="gap-4">
-              {/* Compact status filter chips */}
-              <View className="flex-row gap-2">
+              {/* Compact status filter chips (scrollable on narrow Slide Over / compact phones) */}
+              <ScrollView
+                horizontal
+                showsHorizontalScrollIndicator={false}
+                contentContainerStyle={{ gap: 8 }}
+              >
                 {(
                   [
                     { key: 'upcoming', label: `Upcoming (${upcomingVisitsCount})` },
@@ -328,7 +336,7 @@ export default function ProviderDispatchScreen() {
                     </Pressable>
                   );
                 })}
-              </View>
+              </ScrollView>
 
               {filteredVisits.length === 0 ? (
                 <View
@@ -353,7 +361,7 @@ export default function ProviderDispatchScreen() {
                   ) : null}
                 </View>
               ) : (
-                <View className="gap-3">
+                <ResponsiveGrid columns={2} gap={12}>
                   {filteredVisits.map((appt, index) => {
                     const isHero = visitFilter === 'upcoming' && index === 0 && !search.trim();
                     const isEnRoute = appt.status === 'en_route';
@@ -497,7 +505,7 @@ export default function ProviderDispatchScreen() {
                       </Pressable>
                     );
                   })}
-                </View>
+                </ResponsiveGrid>
               )}
             </View>
           ) : (
@@ -550,7 +558,7 @@ export default function ProviderDispatchScreen() {
                   <Button label="Add Nurse" size="sm" onPress={openAddNurse} />
                 </View>
               ) : (
-                <View className="gap-3">
+                <ResponsiveGrid columns={2} gap={14}>
                   {filteredNurses.map((nurse) => {
                     const assignedCount = state.appointments.filter(
                       (a) =>
@@ -640,11 +648,11 @@ export default function ProviderDispatchScreen() {
                       </Pressable>
                     );
                   })}
-                </View>
+                </ResponsiveGrid>
               )}
             </View>
           )}
-        </View>
+        </ResponsiveContainer>
       </ScrollView>
 
       {/* NURSE MANAGE SHEET WITH PORTRAIT & DIRECT CONTACT */}

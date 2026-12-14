@@ -14,11 +14,13 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { ConciergeMessageSheet } from '@/components/ui/ConciergeMessageSheet';
 import { InsetGroup } from '@/components/ui/InsetGroup';
 import { ListRow } from '@/components/ui/ListRow';
+import { ResponsiveContainer } from '@/components/ui/ResponsiveContainer';
 import { ScrimOverlay } from '@/components/ui/ScrimOverlay';
 import { SectionHeader } from '@/components/ui/SectionHeader';
 import { TodayHeader } from '@/components/ui/TodayHeader';
 import { getNursePortrait, getSirLarryPortrait } from '@/constants/mediaCatalog';
 import { Palette } from '@/constants/palette';
+import { useResponsive } from '@/hooks/useResponsive';
 import { dialCareContact, getCareContact, triggerHaptic } from '@/lib/conciergeActions';
 import { useApp } from '@/store/AppContext';
 
@@ -39,6 +41,7 @@ const CARD_SHADOW = {
 
 export default function NurseProfileScreen() {
   const { activeNurse, toggleNurseAvailability } = useApp();
+  const { isTablet, tabBarBottomClearance } = useResponsive();
   const [messageOpen, setMessageOpen] = useState(false);
 
   const sirLarryContact = getCareContact('sir-larry');
@@ -48,111 +51,123 @@ export default function NurseProfileScreen() {
       <ScrollView
         className="flex-1"
         contentInsetAdjustmentBehavior="automatic"
-        contentContainerStyle={{ paddingBottom: 112 }}
+        contentContainerStyle={{ paddingBottom: tabBarBottomClearance }}
         showsVerticalScrollIndicator={false}
       >
         <TodayHeader eyebrow="Concierge Clinician" title="Nurse Profile" />
 
-        <View className="gap-6 px-5 pt-1">
-          {/* FULL-BLEED EDITORIAL PORTRAIT HERO */}
+        <ResponsiveContainer style={{ gap: isTablet ? 28 : 24, paddingTop: 4 }}>
+          {/* TOP PROFILE BAND: 2-Column Side-by-Side on iPad so portrait never over-stretches */}
           <View
-            style={[CARD_SHADOW, { height: 296 }]}
-            className="relative overflow-hidden rounded-[28px] bg-stone"
+            style={
+              isTablet
+                ? { flexDirection: 'row', gap: 20, alignItems: 'stretch' }
+                : { gap: 24 }
+            }
           >
-            <Image
-              source={getNursePortrait(activeNurse.id, activeNurse.fullName)}
-              contentFit="cover"
-              contentPosition="top"
-              transition={240}
-              style={StyleSheet.absoluteFill}
-            />
-            <ScrimOverlay variant="portrait" tint="#0A1B14" />
+            {/* FULL-BLEED EDITORIAL PORTRAIT HERO */}
+            <View
+              style={[
+                CARD_SHADOW,
+                isTablet ? { width: 310, minHeight: 320 } : { height: 296 },
+              ]}
+              className="relative overflow-hidden rounded-[28px] bg-stone"
+            >
+              <Image
+                source={getNursePortrait(activeNurse.id, activeNurse.fullName)}
+                contentFit="cover"
+                contentPosition="top"
+                transition={240}
+                style={StyleSheet.absoluteFill}
+              />
+              <ScrimOverlay variant="portrait" tint="#0A1B14" />
 
-            <View className="flex-1 justify-between p-5">
-              <View className="flex-row items-center justify-between gap-2">
-                {activeNurse.licenseNumber ? (
+              <View className="flex-1 justify-between p-5">
+                <View className="flex-row items-center justify-between gap-2">
+                  {activeNurse.licenseNumber ? (
+                    <View
+                      style={{ backgroundColor: 'rgba(246, 244, 239, 0.92)' }}
+                      className="flex-row items-center gap-1.5 rounded-full px-3 py-1"
+                    >
+                      <ShieldCheck size={12} color={Palette.brand700} />
+                      <Text className="font-sans-bold text-[11px] text-forest">
+                        {activeNurse.licenseNumber}
+                      </Text>
+                    </View>
+                  ) : (
+                    <View />
+                  )}
+
                   <View
-                    style={{ backgroundColor: 'rgba(246, 244, 239, 0.92)' }}
-                    className="flex-row items-center gap-1.5 rounded-full px-3 py-1"
+                    style={{ backgroundColor: 'rgba(255, 255, 255, 0.92)' }}
+                    className="flex-row items-center gap-1 rounded-full px-2.5 py-1"
                   >
-                    <ShieldCheck size={12} color={Palette.brand700} />
-                    <Text className="font-sans-bold text-[11px] text-forest">
-                      {activeNurse.licenseNumber}
+                    <Star size={11} color="#B47214" fill="#B47214" />
+                    <Text
+                      style={{ fontVariant: ['tabular-nums'] }}
+                      className="font-sans-bold text-[12px] text-ink"
+                    >
+                      {activeNurse.rating.toFixed(2)}
+                    </Text>
+                    <Text className="font-sans text-[11px] text-ink-secondary">
+                      · {activeNurse.completedVisits}
                     </Text>
                   </View>
-                ) : (
-                  <View />
-                )}
+                </View>
 
-                <View
-                  style={{ backgroundColor: 'rgba(255, 255, 255, 0.92)' }}
-                  className="flex-row items-center gap-1 rounded-full px-2.5 py-1"
-                >
-                  <Star size={11} color="#B47214" fill="#B47214" />
-                  <Text
-                    style={{ fontVariant: ['tabular-nums'] }}
-                    className="font-sans-bold text-[12px] text-ink"
-                  >
-                    {activeNurse.rating.toFixed(2)}
+                <View className="gap-1">
+                  <View className="flex-row items-center gap-1.5">
+                    <View
+                      className={`h-2 w-2 rounded-full ${
+                        activeNurse.available ? 'bg-brand-300' : 'bg-white/50'
+                      }`}
+                    />
+                    <Text className="font-sans-semibold text-[11.5px] uppercase tracking-[0.8px] text-brand-200">
+                      {activeNurse.available ? 'On Duty · Accepting Visits' : 'Off Duty'}
+                    </Text>
+                  </View>
+                  <Text className="font-serif text-[28px] leading-[33px] text-white">
+                    {activeNurse.fullName}
                   </Text>
-                  <Text className="font-sans text-[11px] text-ink-secondary">
-                    · {activeNurse.completedVisits}
+                  <Text className="font-sans text-[13.5px] text-white/85">
+                    {activeNurse.credentials}
                   </Text>
                 </View>
-              </View>
-
-              <View className="gap-1">
-                <View className="flex-row items-center gap-1.5">
-                  <View
-                    className={`h-2 w-2 rounded-full ${
-                      activeNurse.available ? 'bg-brand-300' : 'bg-white/50'
-                    }`}
-                  />
-                  <Text className="font-sans-semibold text-[11.5px] uppercase tracking-[0.8px] text-brand-200">
-                    {activeNurse.available ? 'On Duty · Accepting Visits' : 'Off Duty'}
-                  </Text>
-                </View>
-                <Text className="font-serif text-[28px] leading-[33px] text-white">
-                  {activeNurse.fullName}
-                </Text>
-                <Text className="font-sans text-[13.5px] text-white/85">
-                  {activeNurse.credentials}
-                </Text>
               </View>
             </View>
-          </View>
 
-          {/* AVAILABILITY & COVERAGE */}
-          <View>
-            <SectionHeader title="Shift & Coverage" />
-            <InsetGroup>
-              <View className="flex-row items-center justify-between gap-3 px-4 py-3.5">
-                <View className="flex-1 gap-0.5">
-                  <Text className="font-sans-semibold text-[15px] text-ink">
-                    Available for New Bookings
-                  </Text>
-                  <Text className="font-sans text-[13px] text-ink-secondary">
-                    Toggle off when off-shift or traveling
-                  </Text>
+            {/* AVAILABILITY & COVERAGE */}
+            <View style={isTablet ? { flex: 1, justifyContent: 'space-between' } : undefined}>
+              <SectionHeader title="Shift & Coverage" />
+              <InsetGroup>
+                <View className="flex-row items-center justify-between gap-3 px-4 py-3.5">
+                  <View className="flex-1 gap-0.5">
+                    <Text className="font-sans-semibold text-[15px] text-ink">
+                      Available for New Bookings
+                    </Text>
+                    <Text className="font-sans text-[13px] text-ink-secondary">
+                      Toggle off when off-shift or traveling
+                    </Text>
+                  </View>
+                  <Switch
+                    value={activeNurse.available}
+                    onValueChange={() => {
+                      triggerHaptic('selection');
+                      toggleNurseAvailability(activeNurse.id);
+                    }}
+                    trackColor={{ false: '#CBD5E1', true: Palette.brand600 }}
+                    thumbColor="#FFFFFF"
+                  />
                 </View>
-                <Switch
-                  value={activeNurse.available}
-                  onValueChange={() => {
-                    triggerHaptic('selection');
-                    toggleNurseAvailability(activeNurse.id);
-                  }}
-                  trackColor={{ false: '#CBD5E1', true: Palette.brand600 }}
-                  thumbColor="#FFFFFF"
+                <ListRow
+                  title="Service Area"
+                  subtitle={activeNurse.serviceArea}
+                  leading={<MapPin size={17} color={Palette.brand700} />}
                 />
-              </View>
-              <ListRow
-                title="Service Area"
-                subtitle={activeNurse.serviceArea}
-                leading={<MapPin size={17} color={Palette.brand700} />}
-              />
-              <ListRow title="Clinical Specialty" subtitle={activeNurse.specialty} />
-              <ListRow title="Bio" subtitle={activeNurse.bio} />
-            </InsetGroup>
+                <ListRow title="Clinical Specialty" subtitle={activeNurse.specialty} />
+                <ListRow title="Bio" subtitle={activeNurse.bio} />
+              </InsetGroup>
+            </View>
           </View>
 
           {/* REAL CLINICAL DIRECTOR ESCALATION CARD */}
@@ -227,7 +242,7 @@ export default function NurseProfileScreen() {
               ))}
             </InsetGroup>
           </View>
-        </View>
+        </ResponsiveContainer>
       </ScrollView>
 
       <ConciergeMessageSheet

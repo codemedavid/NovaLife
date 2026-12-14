@@ -24,10 +24,12 @@ import { SearchInput } from '@/components/provider/SearchInput';
 import { VisitManageSheet } from '@/components/provider/VisitManageSheet';
 import { Badge, type BadgeTone } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
+import { ResponsiveContainer, ResponsiveGrid } from '@/components/ui/ResponsiveContainer';
 import { SegmentedControl } from '@/components/ui/SegmentedControl';
 import { TodayHeader } from '@/components/ui/TodayHeader';
 import { Palette } from '@/constants/palette';
 import { computeClientTriageSummary, toISODate } from '@/engine/programEngine';
+import { useResponsive } from '@/hooks/useResponsive';
 import { useApp } from '@/store/AppContext';
 import type { ClientProfile, QualificationStatus } from '@/types/domain';
 
@@ -58,6 +60,7 @@ function getInitials(fullName: string): string {
 export default function ProviderClientsScreen() {
   const router = useRouter();
   const { state } = useApp();
+  const { isCompact, tabBarBottomClearance } = useResponsive();
 
   const [filter, setFilter] = useState<ClientFilter>('all');
   const [search, setSearch] = useState('');
@@ -114,38 +117,49 @@ export default function ProviderClientsScreen() {
     <SafeAreaView className="flex-1 bg-surface" edges={['top']}>
       <ScrollView
         className="flex-1"
-        contentContainerStyle={{ paddingBottom: 112 }}
+        contentContainerStyle={{ paddingBottom: tabBarBottomClearance }}
         showsVerticalScrollIndicator={false}
         keyboardShouldPersistTaps="handled"
       >
         <TodayHeader
           eyebrow={`${counts.active} active · ${counts.pending} pending`}
           title="Clients"
+          containerVariant="wide"
           rightAction={
-            <View className="flex-row items-center gap-2">
+            <View className="flex-row items-center gap-1.5">
               <Pressable
                 onPress={() => router.push('/qualification-studio')}
                 accessibilityRole="button"
                 accessibilityLabel="Manage qualification flows"
-                className="h-11 flex-row items-center gap-1.5 rounded-full border border-border bg-white px-3.5 active:bg-stone"
+                className={
+                  isCompact
+                    ? 'h-10 w-10 items-center justify-center rounded-full border border-border bg-white active:bg-stone'
+                    : 'h-11 flex-row items-center gap-1.5 rounded-full border border-border bg-white px-3.5 active:bg-stone'
+                }
               >
                 <Link2 size={15} color={Palette.forest} />
-                <Text className="font-sans-semibold text-[13px] text-forest">Flows</Text>
+                {!isCompact ? (
+                  <Text className="font-sans-semibold text-[13px] text-forest">Flows</Text>
+                ) : null}
               </Pressable>
               <Pressable
                 onPress={() => setAddClientOpen(true)}
                 accessibilityRole="button"
                 accessibilityLabel="Add new client or send qualification link"
-                className="h-11 flex-row items-center gap-1.5 rounded-full bg-forest px-4 active:bg-forest-soft"
+                className={
+                  isCompact
+                    ? 'h-10 flex-row items-center gap-1 rounded-full bg-forest px-3 active:bg-forest-soft'
+                    : 'h-11 flex-row items-center gap-1.5 rounded-full bg-forest px-4 active:bg-forest-soft'
+                }
               >
                 <Plus size={16} color="#FFFFFF" strokeWidth={2.5} />
-                <Text className="font-sans-semibold text-[14px] text-white">Add</Text>
+                <Text className="font-sans-semibold text-[13.5px] text-white">Add</Text>
               </Pressable>
             </View>
           }
         />
 
-        <View className="gap-4 px-5 pt-1">
+        <ResponsiveContainer variant="wide" style={{ gap: 16, paddingTop: 4 }}>
           <SearchInput
             value={search}
             onChangeText={setSearch}
@@ -186,8 +200,9 @@ export default function ProviderClientsScreen() {
               </View>
             </View>
           ) : (
-            <View className="gap-3 pt-1">
-              {filteredClients.map((client) => {
+            <View className="pt-1">
+              <ResponsiveGrid columns={2} gap={14}>
+                {filteredClients.map((client) => {
                 const statusMeta = STATUS_BADGE[client.status];
                 const activePeps = client.activePeptides.filter((p) => p.status === 'active');
                 const loggedToday = activePeps.filter((p) => p.takenToday).length;
@@ -407,9 +422,10 @@ export default function ProviderClientsScreen() {
                   </Pressable>
                 );
               })}
+              </ResponsiveGrid>
             </View>
           )}
-        </View>
+        </ResponsiveContainer>
       </ScrollView>
 
       {/* SHEETS */}

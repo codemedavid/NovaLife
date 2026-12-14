@@ -16,6 +16,7 @@ import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { DetailSheet } from '@/components/ui/DetailSheet';
 import { InsetGroup } from '@/components/ui/InsetGroup';
+import { ResponsiveContainer, ResponsiveGrid } from '@/components/ui/ResponsiveContainer';
 import { ScrimOverlay } from '@/components/ui/ScrimOverlay';
 import { SectionHeader } from '@/components/ui/SectionHeader';
 import { TodayHeader } from '@/components/ui/TodayHeader';
@@ -27,6 +28,7 @@ import {
 } from '@/constants/mediaCatalog';
 import { Palette } from '@/constants/palette';
 import { getClientClinicalBriefForNurse, toISODate } from '@/engine/programEngine';
+import { useResponsive } from '@/hooks/useResponsive';
 import {
   dialCareContact,
   openMapsForLocation,
@@ -46,6 +48,7 @@ const CARD_SHADOW = {
 
 export default function NurseVisitsScreen() {
   const { state, activeNurse, updateAppointmentStatus, toggleNurseAvailability } = useApp();
+  const { isTablet, tabBarBottomClearance } = useResponsive();
   const [completingAppt, setCompletingAppt] = useState<Appointment | null>(null);
   const [visitNote, setVisitNote] = useState(
     'SubQ left abdomen administered cleanly; vitals stable.',
@@ -87,7 +90,7 @@ export default function NurseVisitsScreen() {
       <ScrollView
         className="flex-1"
         contentInsetAdjustmentBehavior="automatic"
-        contentContainerStyle={{ paddingBottom: 112 }}
+        contentContainerStyle={{ paddingBottom: tabBarBottomClearance }}
         showsVerticalScrollIndicator={false}
       >
         <TodayHeader
@@ -95,7 +98,7 @@ export default function NurseVisitsScreen() {
           title="My Visits"
         />
 
-        <View className="gap-6 px-5 pt-1">
+        <ResponsiveContainer style={{ gap: isTablet ? 28 : 24, paddingTop: 4 }}>
           {/* EDITORIAL NURSE SHIFT HERO CARD */}
           <View
             style={CARD_SHADOW}
@@ -183,7 +186,8 @@ export default function NurseVisitsScreen() {
                 </Text>
               </View>
             ) : (
-              activeVisits.map((appt) => {
+              <ResponsiveGrid columns={2} gap={16}>
+                {activeVisits.map((appt) => {
                 const client = clientById.get(appt.clientId);
                 const clientPhone = client?.phone ?? '+1 (415) 555-0194';
                 const isEnRoute = appt.status === 'en_route';
@@ -382,7 +386,8 @@ export default function NurseVisitsScreen() {
                     </View>
                   </View>
                 );
-              })
+              })}
+              </ResponsiveGrid>
             )}
           </View>
 
@@ -427,7 +432,7 @@ export default function NurseVisitsScreen() {
               </InsetGroup>
             </View>
           ) : null}
-        </View>
+        </ResponsiveContainer>
       </ScrollView>
 
       {/* NATIVE SWIPE-DISMISSIBLE COMPLETION SHEET */}

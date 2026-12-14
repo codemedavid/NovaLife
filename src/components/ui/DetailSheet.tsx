@@ -6,6 +6,7 @@ import {
   Platform,
   Pressable,
   ScrollView,
+  StyleSheet,
   Text,
   View,
 } from 'react-native';
@@ -20,6 +21,7 @@ import Animated, {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Palette } from '@/constants/palette';
+import { MODAL_SUPPORTED_ORIENTATIONS, useResponsive } from '@/hooks/useResponsive';
 
 interface DetailSheetProps {
   visible: boolean;
@@ -34,8 +36,10 @@ interface DetailSheetProps {
 const DISMISS_THRESHOLD = 90;
 
 /**
- * Swipe-dismissible native-feel bottom sheet built with Gesture Handler + Reanimated.
- * Replaces static Modal boxes with real drag physics, safe-area insets, and 44pt close target.
+ * Adaptive modal sheet:
+ * - Phones & narrow Split View: swipe-dismissible bottom sheet with drag physics.
+ * - iPad & wide viewports (>= 700pt): centered elevated dialog card with constrained width
+ *   so sheets never stretch awkwardly edge-to-edge across tablet displays.
  */
 export function DetailSheet({
   visible,
@@ -47,6 +51,7 @@ export function DetailSheet({
   children,
 }: DetailSheetProps) {
   const insets = useSafeAreaInsets();
+  const { isTablet, isCompact, modalMaxWidth, modalMaxHeight } = useResponsive();
   const translateY = useSharedValue(0);
 
   useEffect(() => {
@@ -56,6 +61,7 @@ export function DetailSheet({
   }, [visible, translateY]);
 
   const panGesture = Gesture.Pan()
+    .enabled(!isTablet)
     .onUpdate((event) => {
       if (event.translationY > 0) {
         translateY.set(event.translationY);
@@ -79,21 +85,35 @@ export function DetailSheet({
     transform: [{ translateY: translateY.value }],
   }));
 
+  const sheetHorizontalPad = isTablet ? 24 : isCompact ? 16 : 20;
+
   return (
     <Modal
       visible={visible}
       transparent
       animationType="fade"
       statusBarTranslucent
+      supportedOrientations={[...MODAL_SUPPORTED_ORIENTATIONS]}
       onRequestClose={onClose}
     >
       <GestureHandlerRootView style={{ flex: 1 }}>
         <KeyboardAvoidingView
           behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-          className="flex-1 justify-end bg-black/40"
+          style={[
+            styles.overlay,
+            isTablet ? styles.overlayCentered : styles.overlayBottom,
+            isTablet
+              ? {
+                  paddingHorizontal: Math.max(insets.left, insets.right, 24),
+                  paddingTop: Math.max(insets.top, 20),
+                  paddingBottom: Math.max(insets.bottom, 20),
+                }
+              : undefined,
+          ]}
         >
+          {/* Full-screen backdrop press target */}
           <Pressable
-            className="flex-1"
+            style={StyleSheet.absoluteFill}
             onPress={onClose}
             accessibilityRole="button"
             accessibilityLabel="Close sheet"
@@ -102,16 +122,26 @@ export function DetailSheet({
           <Animated.View
             style={[
               animatedSheetStyle,
-              { paddingBottom: Math.max(insets.bottom, 20) + 8 },
+              styles.cardBase,
+              isTablet ? styles.cardTablet : styles.cardPhone,
+              {
+                maxHeight: modalMaxHeight,
+                width: isTablet ? '100%' : '100%',
+                maxWidth: isTablet ? modalMaxWidth : undefined,
+                paddingHorizontal: sheetHorizontalPad,
+                paddingTop: isTablet ? 20 : 10,
+                paddingBottom: isTablet ? 22 : Math.max(insets.bottom, 20) + 8,
+              },
             ]}
-            className="max-h-[88%] rounded-t-[28px] bg-white px-5 pt-2.5"
           >
-            {/* Interactive drag handle zone */}
+            {/* Interactive drag handle zone (swipe-to-dismiss on phones) */}
             <GestureDetector gesture={panGesture}>
-              <View className="pb-3 pt-1">
-                <View className="mb-3.5 items-center">
-                  <View className="h-1 w-10 rounded-full bg-black/15" />
-                </View>
+              <View className={isTablet ? 'pb-3.5' : 'pb-3 pt-1'}>
+                {!isTablet ? (
+                  <View className="mb-3.5 items-center">
+                    <View className="h-1 w-10 rounded-full bg-black/15" />
+                  </View>
+                ) : null}
 
                 <View className="flex-row items-start justify-between gap-3">
                   {headerLeading ? <View className="pt-0.5">{headerLeading}</View> : null}
@@ -140,6 +170,7 @@ export function DetailSheet({
             </GestureDetector>
 
             <ScrollView
+              style={{ flexShrink: 1 }}
               showsVerticalScrollIndicator={false}
               bounces={false}
               keyboardShouldPersistTaps="handled"
@@ -156,3 +187,33 @@ export function DetailSheet({
     </Modal>
   );
 }
+
+const styles = StyleSheet.create({
+  overlay: {
+    flex: 1,
+    backgroundColor: 'rgba(10, 20, 15, 0.44)',
+  },
+  overlayBottom: {
+    justifyContent: 'flex-end',
+  },
+  overlayCentered: {
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  cardBase: {
+    backgroundColor: '#FFFFFF',
+    overflow: 'hidden',
+  },
+  cardPhone: {
+    borderTopLeftRadius: 28,
+    borderTopRightRadius: 28,
+  },
+  cardTablet: {
+    borderRadius: 28,
+    shadowColor: '#0F1A14',
+    shadowOffset: { width: 0, height: 18 },
+    shadowOpacity: 0.22,
+    shadowRadius: 36,
+    elevation: 16,
+  },
+});

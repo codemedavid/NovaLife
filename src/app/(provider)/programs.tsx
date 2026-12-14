@@ -24,11 +24,13 @@ import { Button } from '@/components/ui/Button';
 import { DetailSheet } from '@/components/ui/DetailSheet';
 import { InsetGroup } from '@/components/ui/InsetGroup';
 import { ListRow } from '@/components/ui/ListRow';
+import { ResponsiveContainer, ResponsiveGrid } from '@/components/ui/ResponsiveContainer';
 import { SectionHeader } from '@/components/ui/SectionHeader';
 import { SegmentedControl } from '@/components/ui/SegmentedControl';
 import { TodayHeader } from '@/components/ui/TodayHeader';
 import { Palette } from '@/constants/palette';
 import { resolveProgramTabs } from '@/engine/programEngine';
+import { useResponsive } from '@/hooks/useResponsive';
 import { cn } from '@/lib/cn';
 import { useApp } from '@/store/AppContext';
 import type { ProgramKind, ProgramTemplate } from '@/types/domain';
@@ -57,6 +59,7 @@ export default function ProviderProgramsScreen() {
     duplicateProgramTemplate,
     deleteProgramTemplate,
   } = useApp();
+  const { tabBarBottomClearance } = useResponsive();
 
   const [segment, setSegment] = useState<ProgramKind>('open_lifestyle');
   const [search, setSearch] = useState('');
@@ -139,13 +142,14 @@ export default function ProviderProgramsScreen() {
     <SafeAreaView className="flex-1 bg-surface" edges={['top']}>
       <ScrollView
         className="flex-1"
-        contentContainerStyle={{ paddingBottom: 112 }}
+        contentContainerStyle={{ paddingBottom: tabBarBottomClearance }}
         showsVerticalScrollIndicator={false}
         keyboardShouldPersistTaps="handled"
       >
         <TodayHeader
           eyebrow={`${state.programs.length} total protocols`}
           title="Programs"
+          containerVariant="wide"
           rightAction={
             <Pressable
               onPress={openCreateNew}
@@ -159,7 +163,7 @@ export default function ProviderProgramsScreen() {
           }
         />
 
-        <View className="gap-4 px-5 pt-1">
+        <ResponsiveContainer variant="wide" style={{ gap: 16, paddingTop: 4 }}>
           <SearchInput
             value={search}
             onChangeText={setSearch}
@@ -199,8 +203,9 @@ export default function ProviderProgramsScreen() {
               ) : null}
             </View>
           ) : (
-            <View className="gap-3.5 pt-1">
-              {visiblePrograms.map((prog, index) => {
+            <View className="pt-1">
+              <ResponsiveGrid columns={2} gap={14}>
+                {visiblePrograms.map((prog, index) => {
                 const enrolledCount = state.clients.filter((c) =>
                   c.assignedProgramIds.includes(prog.id),
                 ).length;
@@ -332,9 +337,10 @@ export default function ProviderProgramsScreen() {
                   </Pressable>
                 );
               })}
+              </ResponsiveGrid>
             </View>
           )}
-        </View>
+        </ResponsiveContainer>
       </ScrollView>
 
       {/* PROGRAM MANAGE & ASSIGN SHEET */}

@@ -4,6 +4,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import Svg, { Circle, Path, Rect } from 'react-native-svg';
 
 import { Palette } from '@/constants/palette';
+import { useResponsive } from '@/hooks/useResponsive';
 
 interface ArrivalMapPreviewProps {
   locationLabel: string;
@@ -33,6 +34,7 @@ export function ArrivalMapPreview({
   isLive = false,
   onPress,
 }: ArrivalMapPreviewProps) {
+  const { isTablet } = useResponsive();
   const { primary, secondary } = splitLocationParts(locationLabel);
 
   return (
@@ -41,7 +43,7 @@ export function ArrivalMapPreview({
       disabled={!onPress}
       accessibilityRole="button"
       accessibilityLabel={`Open map directions for ${locationLabel}`}
-      style={{ height: 138 }}
+      style={{ height: isTablet ? 168 : 138 }}
       className="relative overflow-hidden bg-[#EFECE3] active:opacity-95"
     >
       {/* Tasteful minimalist architectural street map + curved route arc */}

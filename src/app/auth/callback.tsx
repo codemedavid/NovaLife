@@ -69,8 +69,8 @@ export default function AuthCallbackScreen() {
   }, [handleAuthCallbackUrl, isAuthenticated, passwordRecoveryActive, router, state.role]);
 
   return (
-    <SafeAreaView className="flex-1 bg-surface" edges={['top', 'bottom']}>
-      <View className="flex-1 items-center justify-center gap-4 px-8">
+    <SafeAreaView className="flex-1 bg-surface" edges={['top', 'bottom', 'left', 'right']}>
+      <View className="mx-auto w-full max-w-[520px] flex-1 items-center justify-center gap-4 px-8">
         {status === 'verifying' ? (
           <>
             <ActivityIndicator size="large" color={Palette.forest} />

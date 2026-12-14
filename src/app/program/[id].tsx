@@ -45,6 +45,7 @@ import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { InsetGroup } from '@/components/ui/InsetGroup';
+import { ResponsiveContainer } from '@/components/ui/ResponsiveContainer';
 import { ScrimOverlay } from '@/components/ui/ScrimOverlay';
 import { SectionHeader } from '@/components/ui/SectionHeader';
 import { getNursePortrait, getProgramCover, getSirLarryPortrait } from '@/constants/mediaCatalog';
@@ -64,6 +65,7 @@ import {
   toISODate,
 } from '@/engine/programEngine';
 import { resolveQualificationFlowForProgram } from '@/engine/qualificationEngine';
+import { useResponsive } from '@/hooks/useResponsive';
 import { cn } from '@/lib/cn';
 import { useApp } from '@/store/AppContext';
 import type { LogStatus, ProgramBlock, ProgramLogEntry, ProgramTab } from '@/types/domain';
@@ -73,6 +75,8 @@ export default function ProgramWorkspaceScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const router = useRouter();
   const insets = useSafeAreaInsets();
+  const { horizontalPadding, getMaxWidth } = useResponsive();
+  const workspaceMaxWidth = getMaxWidth('standard');
   const {
     state,
     activeClient,
@@ -720,7 +724,7 @@ export default function ProgramWorkspaceScreen() {
       <StatusBar style="light" />
       {/* Editorial Cover Photo Top Banner (bleeds cleanly behind status bar) */}
       <View
-        className="relative overflow-hidden bg-forest px-5 pb-5"
+        className="relative overflow-hidden bg-forest pb-5"
         style={{ paddingTop: insets.top + 8 }}
       >
         <View pointerEvents="none" style={StyleSheet.absoluteFill}>
@@ -732,6 +736,7 @@ export default function ProgramWorkspaceScreen() {
           />
           <ScrimOverlay variant="hero" tint="#0A1D15" />
         </View>
+        <ResponsiveContainer>
         <View className="flex-row items-center justify-between">
           <Pressable
             onPress={() => router.back()}
@@ -841,6 +846,7 @@ export default function ProgramWorkspaceScreen() {
             </Pressable>
           </View>
         )}
+        </ResponsiveContainer>
       </View>
 
       {/* DYNAMIC CUSTOM PROGRAM TAB BAR */}
@@ -848,7 +854,18 @@ export default function ProgramWorkspaceScreen() {
         <ScrollView
           horizontal
           showsHorizontalScrollIndicator={false}
-          contentContainerStyle={{ paddingHorizontal: 16, paddingVertical: 12, gap: 8 }}
+          contentContainerStyle={{
+            paddingLeft: insets.left + horizontalPadding,
+            paddingRight: insets.right + horizontalPadding,
+            paddingVertical: 12,
+            gap: 8,
+            minWidth: workspaceMaxWidth ? undefined : '100%',
+          }}
+          style={
+            workspaceMaxWidth
+              ? { maxWidth: workspaceMaxWidth, width: '100%', alignSelf: 'center' }
+              : undefined
+          }
         >
           {tabs.map((tabItem) => {
             const isActive = tabItem.id === activeTab.id;
@@ -891,9 +908,10 @@ export default function ProgramWorkspaceScreen() {
 
       <ScrollView
         className="flex-1"
-        contentContainerStyle={{ padding: 20, paddingBottom: 96, gap: 18 }}
+        contentContainerStyle={{ paddingTop: 20, paddingBottom: Math.max(insets.bottom, 24) + 72 }}
         showsVerticalScrollIndicator={false}
       >
+        <ResponsiveContainer style={{ gap: 18 }}>
         {/* DIRECT CONCIERGE NURSE BOOKING CARD (AVAILABLE ON EVERY PROGRAM) */}
         <Pressable
           onPress={() => openDirectNurseBooking()}
@@ -1453,6 +1471,7 @@ export default function ProgramWorkspaceScreen() {
             </View>
           </View>
         ) : null}
+        </ResponsiveContainer>
       </ScrollView>
 
       <ProgramBlockDetailSheet

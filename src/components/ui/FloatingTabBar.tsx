@@ -4,6 +4,7 @@ import React from 'react';
 import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { Palette } from '@/constants/palette';
+import { useResponsive } from '@/hooks/useResponsive';
 
 type TabBarProps = Parameters<NonNullable<React.ComponentProps<typeof Tabs>['tabBar']>>[0];
 
@@ -14,14 +15,32 @@ export function FloatingTabBar({
   navigateToTab,
   insets,
 }: TabBarProps) {
-  const bottomOffset = Math.max(insets.bottom, 12);
+  const { isTablet, isCompact } = useResponsive();
+  const bottomOffset = Math.max(insets.bottom, isTablet ? 16 : 12);
+  const sideInset = Math.max(insets.left, insets.right, isCompact ? 10 : 16);
 
   return (
     <View
       pointerEvents="box-none"
-      style={[styles.wrapper, { bottom: bottomOffset }]}
+      style={[
+        styles.wrapper,
+        {
+          bottom: bottomOffset,
+          left: sideInset,
+          right: sideInset,
+        },
+      ]}
     >
-      <View style={styles.pill}>
+      <View
+        style={[
+          styles.pill,
+          {
+            maxWidth: isTablet ? 560 : 440,
+            borderRadius: isTablet ? 34 : 32,
+            padding: isTablet ? 6 : 5,
+          },
+        ]}
+      >
         {state.routes.map((route, index) => {
           const { options } = descriptors[route.key];
           const isFocused = state.index === index;
@@ -70,13 +89,21 @@ export function FloatingTabBar({
               onPress={handlePress}
               onLongPress={handleLongPress}
               className="active:opacity-75"
-              style={[styles.tabItem, isFocused && styles.tabItemFocused]}
+              style={[
+                styles.tabItem,
+                {
+                  height: isTablet ? 58 : 54,
+                  borderRadius: isTablet ? 29 : 27,
+                  paddingHorizontal: isTablet ? 10 : isCompact ? 2 : 4,
+                },
+                isFocused && styles.tabItemFocused,
+              ]}
             >
               <View style={styles.iconContainer}>
                 {options.tabBarIcon?.({
                   focused: isFocused,
                   color,
-                  size: 21,
+                  size: isTablet ? 22 : isCompact ? 19 : 21,
                 })}
                 {hasBadge ? (
                   <View
@@ -95,10 +122,14 @@ export function FloatingTabBar({
               <Text
                 numberOfLines={1}
                 adjustsFontSizeToFit
-                minimumFontScale={0.85}
+                minimumFontScale={0.78}
                 allowFontScaling={false}
                 style={[
                   styles.label,
+                  {
+                    fontSize: isTablet ? 12 : isCompact ? 10 : 11,
+                    lineHeight: isTablet ? 15 : 14,
+                  },
                   isFocused ? styles.labelFocused : styles.labelDefault,
                   { color },
                 ]}
@@ -116,18 +147,13 @@ export function FloatingTabBar({
 const styles = StyleSheet.create({
   wrapper: {
     position: 'absolute',
-    left: 16,
-    right: 16,
     alignItems: 'center',
   },
   pill: {
     width: '100%',
-    maxWidth: 440,
     flexDirection: 'row',
     alignItems: 'stretch',
     backgroundColor: 'rgba(255, 255, 255, 0.96)',
-    borderRadius: 32,
-    padding: 5,
     borderWidth: StyleSheet.hairlineWidth,
     borderColor: Palette.border,
     shadowColor: Palette.obsidian,
@@ -139,11 +165,8 @@ const styles = StyleSheet.create({
   tabItem: {
     flex: 1,
     minWidth: 0,
-    height: 54,
-    borderRadius: 27,
     alignItems: 'center',
     justifyContent: 'center',
-    paddingHorizontal: 4,
   },
   tabItemFocused: {
     backgroundColor: Palette.surfaceMuted,
@@ -177,8 +200,6 @@ const styles = StyleSheet.create({
     includeFontPadding: false,
   },
   label: {
-    fontSize: 11,
-    lineHeight: 14,
     textAlign: 'center',
     includeFontPadding: false,
   },

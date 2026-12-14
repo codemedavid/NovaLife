@@ -7,6 +7,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Button } from '@/components/ui/Button';
 import { InsetGroup } from '@/components/ui/InsetGroup';
+import { ResponsiveContainer, ResponsiveGrid } from '@/components/ui/ResponsiveContainer';
 import { ScrimOverlay } from '@/components/ui/ScrimOverlay';
 import { SectionHeader } from '@/components/ui/SectionHeader';
 import { SegmentedControl } from '@/components/ui/SegmentedControl';
@@ -14,6 +15,7 @@ import { TodayHeader } from '@/components/ui/TodayHeader';
 import { getProgramCover, getSirLarryPortrait } from '@/constants/mediaCatalog';
 import { Palette } from '@/constants/palette';
 import { getEnrollmentProgress, toISODate } from '@/engine/programEngine';
+import { useResponsive } from '@/hooks/useResponsive';
 import { triggerHaptic } from '@/lib/conciergeActions';
 import { useApp } from '@/store/AppContext';
 import type { ProgramTemplate } from '@/types/domain';
@@ -34,6 +36,7 @@ const CARD_SHADOW = {
 export default function ClientProgramsScreen() {
   const router = useRouter();
   const { state, activeClient } = useApp();
+  const { isTablet, isDesktop, horizontalPadding, tabBarBottomClearance } = useResponsive();
   const todayISO = useMemo(() => toISODate(), []);
 
   const activeEnrollments = useMemo(
@@ -253,13 +256,13 @@ export default function ClientProgramsScreen() {
     <SafeAreaView className="flex-1 bg-surface" edges={['top']}>
       <ScrollView
         className="flex-1"
-        contentContainerStyle={{ paddingBottom: 108 }}
+        contentContainerStyle={{ paddingBottom: tabBarBottomClearance }}
         showsVerticalScrollIndicator={false}
       >
         <TodayHeader eyebrow="Clinical Concierge" title="Programs" />
 
         <View className="gap-6 pt-1">
-          <View className="px-5">
+          <ResponsiveContainer>
             <SegmentedControl
               value={segment}
               onChange={(next) => {
@@ -271,30 +274,34 @@ export default function ClientProgramsScreen() {
                 { key: 'explore', label: `Explore (${explorePrograms.length})` },
               ]}
             />
-          </View>
+          </ResponsiveContainer>
 
           {segment === 'active' ? (
             assignedPrograms.length === 0 ? (
-              <View className="mx-5 items-center gap-3 rounded-[26px] border border-border bg-white px-6 py-10">
-                <Text className="font-serif text-[22px] text-ink">No active plans yet</Text>
-                <Text className="text-center font-sans text-[14.5px] leading-[21px] text-ink-secondary">
-                  Explore guided clinical & lifestyle protocols curated by Sir Larry’s care team.
-                </Text>
-                <View className="pt-1">
-                  <Button
-                    label="Explore Programs"
-                    size="sm"
-                    onPress={() => setSegment('explore')}
-                  />
+              <ResponsiveContainer>
+                <View className="items-center gap-3 rounded-[26px] border border-border bg-white px-6 py-10">
+                  <Text className="font-serif text-[22px] text-ink">No active plans yet</Text>
+                  <Text className="text-center font-sans text-[14.5px] leading-[21px] text-ink-secondary">
+                    Explore guided clinical & lifestyle protocols curated by Sir Larry’s care team.
+                  </Text>
+                  <View className="pt-1">
+                    <Button
+                      label="Explore Programs"
+                      size="sm"
+                      onPress={() => setSegment('explore')}
+                    />
+                  </View>
                 </View>
-              </View>
+              </ResponsiveContainer>
             ) : (
-              <View className="gap-4 px-5">
-                {assignedPrograms.map((prog, index) =>
-                  index === 0
-                    ? renderFeaturedPosterCard(prog)
-                    : renderSecondaryActiveCard(prog),
-                )}
+              <ResponsiveContainer style={{ gap: 16 }}>
+                {renderFeaturedPosterCard(assignedPrograms[0])}
+
+                {assignedPrograms.length > 1 ? (
+                  <ResponsiveGrid columns={2} gap={14}>
+                    {assignedPrograms.slice(1).map((prog) => renderSecondaryActiveCard(prog))}
+                  </ResponsiveGrid>
+                ) : null}
 
                 {/* Quiet bridge into Explore catalog */}
                 {explorePrograms.length > 0 ? (
@@ -316,106 +323,181 @@ export default function ClientProgramsScreen() {
                     <ChevronRight size={16} color={Palette.brand700} />
                   </Pressable>
                 ) : null}
-              </View>
+              </ResponsiveContainer>
             )
           ) : (
             <View className="gap-6">
-              {/* EDITORIAL HORIZONTAL DISCOVERY SHELF */}
+              {/* EDITORIAL DISCOVERY SHELF (Grid on iPad, Swipe Rail on Phone) */}
               {explorePrograms.length > 0 ? (
                 <View>
-                  <View className="px-5">
+                  <ResponsiveContainer>
                     <SectionHeader
                       title="Recommended for Your Goals"
                       meta={`${explorePrograms.length} available`}
                     />
-                  </View>
+                  </ResponsiveContainer>
 
-                  <ScrollView
-                    horizontal
-                    showsHorizontalScrollIndicator={false}
-                    decelerationRate="fast"
-                    snapToInterval={EXPLORE_CARD_WIDTH + EXPLORE_CARD_GAP}
-                    snapToAlignment="start"
-                    contentContainerStyle={{
-                      paddingHorizontal: 20,
-                      paddingVertical: 4,
-                      gap: EXPLORE_CARD_GAP,
-                    }}
-                  >
-                    {explorePrograms.map((program) => {
-                      const qualSub = activeClient.intake.programQualifications?.[program.id];
-                      const isPendingReview =
-                        program.requiresQualification &&
-                        qualSub &&
-                        qualSub.eligibilityResult !== 'qualified';
+                  {isTablet ? (
+                    <ResponsiveContainer>
+                      <ResponsiveGrid columns={isDesktop ? 3 : 2} gap={16}>
+                        {explorePrograms.map((program) => {
+                          const qualSub = activeClient.intake.programQualifications?.[program.id];
+                          const isPendingReview =
+                            program.requiresQualification &&
+                            qualSub &&
+                            qualSub.eligibilityResult !== 'qualified';
 
-                      return (
-                        <Pressable
-                          key={program.id}
-                          onPress={() => openProgram(program.id)}
-                          accessibilityRole="button"
-                          accessibilityLabel={`Preview ${program.title}`}
-                          style={[CARD_SHADOW, { width: EXPLORE_CARD_WIDTH, height: 274 }]}
-                          className="relative overflow-hidden rounded-[24px] bg-forest active:opacity-95"
-                        >
-                          <Image
-                            source={getProgramCover(program.id, program.category)}
-                            contentFit="cover"
-                            transition={220}
-                            style={StyleSheet.absoluteFill}
-                          />
-                          <ScrimOverlay variant="editorial" tint="#0A1D15" />
+                          return (
+                            <Pressable
+                              key={program.id}
+                              onPress={() => openProgram(program.id)}
+                              accessibilityRole="button"
+                              accessibilityLabel={`Preview ${program.title}`}
+                              style={[CARD_SHADOW, { height: 274 }]}
+                              className="relative overflow-hidden rounded-[24px] bg-forest active:opacity-95"
+                            >
+                              <Image
+                                source={getProgramCover(program.id, program.category)}
+                                contentFit="cover"
+                                transition={220}
+                                style={StyleSheet.absoluteFill}
+                              />
+                              <ScrimOverlay variant="editorial" tint="#0A1D15" />
 
-                          <View className="flex-1 justify-between p-4">
-                            <View className="flex-row">
-                              {program.requiresQualification ? (
-                                <View
-                                  style={{
-                                    backgroundColor: isPendingReview
-                                      ? 'rgba(254, 243, 199, 0.92)'
-                                      : 'rgba(246, 244, 239, 0.88)',
-                                  }}
-                                  className="flex-row items-center gap-1 rounded-full px-2.5 py-1"
-                                >
-                                  <ShieldCheck
-                                    size={11}
-                                    color={isPendingReview ? Palette.amberText : Palette.forest}
-                                  />
+                              <View className="flex-1 justify-between p-4">
+                                <View className="flex-row">
+                                  {program.requiresQualification ? (
+                                    <View
+                                      style={{
+                                        backgroundColor: isPendingReview
+                                          ? 'rgba(254, 243, 199, 0.92)'
+                                          : 'rgba(246, 244, 239, 0.88)',
+                                      }}
+                                      className="flex-row items-center gap-1 rounded-full px-2.5 py-1"
+                                    >
+                                      <ShieldCheck
+                                        size={11}
+                                        color={isPendingReview ? Palette.amberText : Palette.forest}
+                                      />
+                                      <Text
+                                        className="font-sans-bold text-[10px] uppercase tracking-[0.6px]"
+                                        style={{
+                                          color: isPendingReview ? Palette.amberText : Palette.forest,
+                                        }}
+                                      >
+                                        {isPendingReview ? 'Under Review' : 'Qualification'}
+                                      </Text>
+                                    </View>
+                                  ) : null}
+                                </View>
+
+                                <View>
                                   <Text
-                                    className="font-sans-bold text-[10px] uppercase tracking-[0.6px]"
-                                    style={{
-                                      color: isPendingReview ? Palette.amberText : Palette.forest,
-                                    }}
+                                    numberOfLines={2}
+                                    className="font-serif text-[20px] leading-[24px] text-white"
                                   >
-                                    {isPendingReview ? 'Under Review' : 'Qualification'}
+                                    {program.title}
+                                  </Text>
+                                  <Text className="mt-1.5 font-sans-medium text-[12px] text-white/80">
+                                    {program.durationWeeks}{' '}
+                                    {program.durationWeeks === 1 ? 'Week' : 'Weeks'} ·{' '}
+                                    {program.category}
                                   </Text>
                                 </View>
-                              ) : null}
-                            </View>
+                              </View>
+                            </Pressable>
+                          );
+                        })}
+                      </ResponsiveGrid>
+                    </ResponsiveContainer>
+                  ) : (
+                    <ScrollView
+                      horizontal
+                      showsHorizontalScrollIndicator={false}
+                      decelerationRate="fast"
+                      snapToInterval={EXPLORE_CARD_WIDTH + EXPLORE_CARD_GAP}
+                      snapToAlignment="start"
+                      contentContainerStyle={{
+                        paddingHorizontal: horizontalPadding,
+                        paddingVertical: 4,
+                        gap: EXPLORE_CARD_GAP,
+                      }}
+                    >
+                      {explorePrograms.map((program) => {
+                        const qualSub = activeClient.intake.programQualifications?.[program.id];
+                        const isPendingReview =
+                          program.requiresQualification &&
+                          qualSub &&
+                          qualSub.eligibilityResult !== 'qualified';
 
-                            <View>
-                              <Text
-                                numberOfLines={2}
-                                className="font-serif text-[20px] leading-[24px] text-white"
-                              >
-                                {program.title}
-                              </Text>
-                              <Text className="mt-1.5 font-sans-medium text-[12px] text-white/80">
-                                {program.durationWeeks}{' '}
-                                {program.durationWeeks === 1 ? 'Week' : 'Weeks'} ·{' '}
-                                {program.category}
-                              </Text>
+                        return (
+                          <Pressable
+                            key={program.id}
+                            onPress={() => openProgram(program.id)}
+                            accessibilityRole="button"
+                            accessibilityLabel={`Preview ${program.title}`}
+                            style={[CARD_SHADOW, { width: EXPLORE_CARD_WIDTH, height: 274 }]}
+                            className="relative overflow-hidden rounded-[24px] bg-forest active:opacity-95"
+                          >
+                            <Image
+                              source={getProgramCover(program.id, program.category)}
+                              contentFit="cover"
+                              transition={220}
+                              style={StyleSheet.absoluteFill}
+                            />
+                            <ScrimOverlay variant="editorial" tint="#0A1D15" />
+
+                            <View className="flex-1 justify-between p-4">
+                              <View className="flex-row">
+                                {program.requiresQualification ? (
+                                  <View
+                                    style={{
+                                      backgroundColor: isPendingReview
+                                        ? 'rgba(254, 243, 199, 0.92)'
+                                        : 'rgba(246, 244, 239, 0.88)',
+                                    }}
+                                    className="flex-row items-center gap-1 rounded-full px-2.5 py-1"
+                                  >
+                                    <ShieldCheck
+                                      size={11}
+                                      color={isPendingReview ? Palette.amberText : Palette.forest}
+                                    />
+                                    <Text
+                                      className="font-sans-bold text-[10px] uppercase tracking-[0.6px]"
+                                      style={{
+                                        color: isPendingReview ? Palette.amberText : Palette.forest,
+                                      }}
+                                    >
+                                      {isPendingReview ? 'Under Review' : 'Qualification'}
+                                    </Text>
+                                  </View>
+                                ) : null}
+                              </View>
+
+                              <View>
+                                <Text
+                                  numberOfLines={2}
+                                  className="font-serif text-[20px] leading-[24px] text-white"
+                                >
+                                  {program.title}
+                                </Text>
+                                <Text className="mt-1.5 font-sans-medium text-[12px] text-white/80">
+                                  {program.durationWeeks}{' '}
+                                  {program.durationWeeks === 1 ? 'Week' : 'Weeks'} ·{' '}
+                                  {program.category}
+                                </Text>
+                              </View>
                             </View>
-                          </View>
-                        </Pressable>
-                      );
-                    })}
-                  </ScrollView>
+                          </Pressable>
+                        );
+                      })}
+                    </ScrollView>
+                  )}
                 </View>
               ) : null}
 
               {/* ALL PROTOCOLS CLEAN EDITORIAL DIRECTORY */}
-              <View className="px-5">
+              <ResponsiveContainer>
                 <SectionHeader title="All Protocols" meta={`${state.programs.length} total`} />
                 <InsetGroup dividerInset={92}>
                   {directoryPrograms.map((program) => {
@@ -495,7 +577,7 @@ export default function ClientProgramsScreen() {
                     );
                   })}
                 </InsetGroup>
-              </View>
+              </ResponsiveContainer>
             </View>
           )}
         </View>

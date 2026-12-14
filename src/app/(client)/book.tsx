@@ -32,6 +32,7 @@ import { ConciergeMessageSheet } from '@/components/ui/ConciergeMessageSheet';
 import { DetailSheet } from '@/components/ui/DetailSheet';
 import { InsetGroup } from '@/components/ui/InsetGroup';
 import { ListRow } from '@/components/ui/ListRow';
+import { ResponsiveContainer, ResponsiveGrid } from '@/components/ui/ResponsiveContainer';
 import { ScrimOverlay } from '@/components/ui/ScrimOverlay';
 import { SectionHeader } from '@/components/ui/SectionHeader';
 import { SegmentedControl } from '@/components/ui/SegmentedControl';
@@ -43,6 +44,7 @@ import {
   getSirLarryPortrait,
 } from '@/constants/mediaCatalog';
 import { Palette } from '@/constants/palette';
+import { useResponsive } from '@/hooks/useResponsive';
 import { cn } from '@/lib/cn';
 import {
   dialCareContact,
@@ -120,6 +122,7 @@ function getVisitTypeLabel(type: AppointmentType): string {
 export default function ClientVisitsScreen() {
   const { state, activeClient, bookAppointment, updateAppointment, updateAppointmentStatus } =
     useApp();
+  const { isTablet, isDesktop, horizontalPadding, tabBarBottomClearance } = useResponsive();
 
   const [bookingOpen, setBookingOpen] = useState(false);
   const [editingVisitId, setEditingVisitId] = useState<string | null>(null);
@@ -310,7 +313,7 @@ export default function ClientVisitsScreen() {
       <ScrollView
         className="flex-1"
         contentInsetAdjustmentBehavior="automatic"
-        contentContainerStyle={{ paddingBottom: 108 }}
+        contentContainerStyle={{ paddingBottom: tabBarBottomClearance }}
         showsVerticalScrollIndicator={false}
       >
         <TodayHeader
@@ -331,7 +334,7 @@ export default function ClientVisitsScreen() {
 
         <View className="gap-7 pt-1">
           {/* SECTION 1: NEXT VISIT — SPLIT CONCIERGE ARRIVAL CARD */}
-          <View className="px-5">
+          <ResponsiveContainer>
             <SectionHeader title="Next Visit" />
 
             {!nextVisit ? (
@@ -499,100 +502,168 @@ export default function ClientVisitsScreen() {
                 );
               })()
             )}
-          </View>
+          </ResponsiveContainer>
 
-          {/* SECTION 2: YOUR CARE TEAM — ENVIRONMENTAL PORTRAIT RAIL (AIRBNB EXPERIENCES PATTERN) */}
+          {/* SECTION 2: YOUR CARE TEAM — GRID ON IPAD, PORTRAIT RAIL ON PHONE */}
           <View>
-            <View className="px-5">
+            <ResponsiveContainer>
               <SectionHeader
                 title="Your Care Team"
                 meta={`${availableNurses.length} available today`}
               />
-            </View>
+            </ResponsiveContainer>
 
-            <ScrollView
-              horizontal
-              showsHorizontalScrollIndicator={false}
-              decelerationRate="fast"
-              snapToInterval={NURSE_CARD_WIDTH + NURSE_CARD_GAP}
-              snapToAlignment="start"
-              contentContainerStyle={{
-                paddingHorizontal: 20,
-                paddingVertical: 4,
-                gap: NURSE_CARD_GAP,
-              }}
-            >
-              {state.nurses.map((nurse) => (
-                <Pressable
-                  key={nurse.id}
-                  onPress={() => {
-                    triggerHaptic('selection');
-                    setSelectedNurseProfileId(nurse.id);
-                  }}
-                  accessibilityRole="button"
-                  accessibilityLabel={`View profile for ${nurse.fullName}`}
-                  style={[
-                    CARD_SHADOW,
-                    { width: NURSE_CARD_WIDTH, height: NURSE_CARD_HEIGHT },
-                  ]}
-                  className="relative overflow-hidden rounded-[24px] bg-stone active:opacity-95"
-                >
-                  <Image
-                    source={getNursePortrait(nurse.id, nurse.fullName)}
-                    contentFit="cover"
-                    contentPosition="top"
-                    transition={220}
-                    style={StyleSheet.absoluteFill}
-                  />
-                  <ScrimOverlay variant="portrait" tint="#0A1B14" />
+            {isTablet ? (
+              <ResponsiveContainer>
+                <ResponsiveGrid columns={isDesktop ? 3 : 2} gap={14}>
+                  {state.nurses.map((nurse) => (
+                    <Pressable
+                      key={nurse.id}
+                      onPress={() => {
+                        triggerHaptic('selection');
+                        setSelectedNurseProfileId(nurse.id);
+                      }}
+                      accessibilityRole="button"
+                      accessibilityLabel={`View profile for ${nurse.fullName}`}
+                      style={[CARD_SHADOW, { height: 248 }]}
+                      className="relative overflow-hidden rounded-[24px] bg-stone active:opacity-95"
+                    >
+                      <Image
+                        source={getNursePortrait(nurse.id, nurse.fullName)}
+                        contentFit="cover"
+                        contentPosition="top"
+                        transition={220}
+                        style={StyleSheet.absoluteFill}
+                      />
+                      <ScrimOverlay variant="portrait" tint="#0A1B14" />
 
-                  <View className="flex-1 justify-between p-3.5">
-                    {/* Top-right frosted rating pill */}
-                    <View className="flex-row justify-end">
-                      <View
-                        style={{ backgroundColor: 'rgba(255, 255, 255, 0.92)' }}
-                        className="flex-row items-center gap-1 rounded-full px-2.5 py-1"
-                      >
-                        <Star size={11} color="#B47214" fill="#B47214" />
-                        <Text
-                          style={{ fontVariant: ['tabular-nums'] }}
-                          className="font-sans-bold text-[11.5px] text-ink"
-                        >
-                          {nurse.rating.toFixed(2)}
-                        </Text>
+                      <View className="flex-1 justify-between p-4">
+                        <View className="flex-row justify-end">
+                          <View
+                            style={{ backgroundColor: 'rgba(255, 255, 255, 0.92)' }}
+                            className="flex-row items-center gap-1 rounded-full px-2.5 py-1"
+                          >
+                            <Star size={11} color="#B47214" fill="#B47214" />
+                            <Text
+                              style={{ fontVariant: ['tabular-nums'] }}
+                              className="font-sans-bold text-[11.5px] text-ink"
+                            >
+                              {nurse.rating.toFixed(2)}
+                            </Text>
+                          </View>
+                        </View>
+
+                        <View className="gap-1">
+                          <Text
+                            numberOfLines={1}
+                            className="font-serif text-[19px] leading-[23px] text-white"
+                          >
+                            {nurse.fullName}
+                          </Text>
+
+                          <View className="flex-row items-center gap-1.5">
+                            <View
+                              className={cn(
+                                'h-1.5 w-1.5 rounded-full',
+                                nurse.available ? 'bg-brand-300' : 'bg-white/50',
+                              )}
+                            />
+                            <Text numberOfLines={1} className="flex-1 font-sans text-[12px] text-white/85">
+                              {nurse.available ? 'Available today' : 'Off duty'} ·{' '}
+                              {getShortSpecialty(nurse.specialty)}
+                            </Text>
+                          </View>
+                        </View>
                       </View>
-                    </View>
+                    </Pressable>
+                  ))}
+                </ResponsiveGrid>
+              </ResponsiveContainer>
+            ) : (
+              <ScrollView
+                horizontal
+                showsHorizontalScrollIndicator={false}
+                decelerationRate="fast"
+                snapToInterval={NURSE_CARD_WIDTH + NURSE_CARD_GAP}
+                snapToAlignment="start"
+                contentContainerStyle={{
+                  paddingHorizontal: horizontalPadding,
+                  paddingVertical: 4,
+                  gap: NURSE_CARD_GAP,
+                }}
+              >
+                {state.nurses.map((nurse) => (
+                  <Pressable
+                    key={nurse.id}
+                    onPress={() => {
+                      triggerHaptic('selection');
+                      setSelectedNurseProfileId(nurse.id);
+                    }}
+                    accessibilityRole="button"
+                    accessibilityLabel={`View profile for ${nurse.fullName}`}
+                    style={[
+                      CARD_SHADOW,
+                      { width: NURSE_CARD_WIDTH, height: NURSE_CARD_HEIGHT },
+                    ]}
+                    className="relative overflow-hidden rounded-[24px] bg-stone active:opacity-95"
+                  >
+                    <Image
+                      source={getNursePortrait(nurse.id, nurse.fullName)}
+                      contentFit="cover"
+                      contentPosition="top"
+                      transition={220}
+                      style={StyleSheet.absoluteFill}
+                    />
+                    <ScrimOverlay variant="portrait" tint="#0A1B14" />
 
-                    {/* Bottom portrait metadata */}
-                    <View className="gap-1">
-                      <Text
-                        numberOfLines={1}
-                        className="font-serif text-[17px] leading-[21px] text-white"
-                      >
-                        {nurse.fullName}
-                      </Text>
-
-                      <View className="flex-row items-center gap-1.5">
+                    <View className="flex-1 justify-between p-3.5">
+                      {/* Top-right frosted rating pill */}
+                      <View className="flex-row justify-end">
                         <View
-                          className={cn(
-                            'h-1.5 w-1.5 rounded-full',
-                            nurse.available ? 'bg-brand-300' : 'bg-white/50',
-                          )}
-                        />
-                        <Text numberOfLines={1} className="flex-1 font-sans text-[11.5px] text-white/85">
-                          {nurse.available ? 'Available today' : 'Off duty'} ·{' '}
-                          {getShortSpecialty(nurse.specialty)}
+                          style={{ backgroundColor: 'rgba(255, 255, 255, 0.92)' }}
+                          className="flex-row items-center gap-1 rounded-full px-2.5 py-1"
+                        >
+                          <Star size={11} color="#B47214" fill="#B47214" />
+                          <Text
+                            style={{ fontVariant: ['tabular-nums'] }}
+                            className="font-sans-bold text-[11.5px] text-ink"
+                          >
+                            {nurse.rating.toFixed(2)}
+                          </Text>
+                        </View>
+                      </View>
+
+                      {/* Bottom portrait metadata */}
+                      <View className="gap-1">
+                        <Text
+                          numberOfLines={1}
+                          className="font-serif text-[17px] leading-[21px] text-white"
+                        >
+                          {nurse.fullName}
                         </Text>
+
+                        <View className="flex-row items-center gap-1.5">
+                          <View
+                            className={cn(
+                              'h-1.5 w-1.5 rounded-full',
+                              nurse.available ? 'bg-brand-300' : 'bg-white/50',
+                            )}
+                          />
+                          <Text numberOfLines={1} className="flex-1 font-sans text-[11.5px] text-white/85">
+                            {nurse.available ? 'Available today' : 'Off duty'} ·{' '}
+                            {getShortSpecialty(nurse.specialty)}
+                          </Text>
+                        </View>
                       </View>
                     </View>
-                  </View>
-                </Pressable>
-              ))}
-            </ScrollView>
+                  </Pressable>
+                ))}
+              </ScrollView>
+            )}
           </View>
 
           {/* SECTION 3: YOUR CLINICAL DIRECTOR — SIR LARRY HOSPITALITY CARD */}
-          <View className="px-5">
+          <ResponsiveContainer>
             <SectionHeader title="Your Clinical Director" />
 
             <View
@@ -677,10 +748,10 @@ export default function ClientVisitsScreen() {
                 </Pressable>
               </View>
             </View>
-          </View>
+          </ResponsiveContainer>
 
           {/* SECTION 4: LATER UPCOMING & PAST VISITS WITH REAL CLINICIAN AVATARS */}
-          <View className="gap-6 px-5">
+          <ResponsiveContainer style={{ gap: 24 }}>
             {laterVisits.length > 0 ? (
               <View>
                 <SectionHeader title="Later Upcoming" />
@@ -790,7 +861,7 @@ export default function ClientVisitsScreen() {
                 </InsetGroup>
               </View>
             ) : null}
-          </View>
+          </ResponsiveContainer>
         </View>
       </ScrollView>
 

@@ -44,6 +44,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { Palette } from '@/constants/palette';
+import { MODAL_SUPPORTED_ORIENTATIONS, useResponsive } from '@/hooks/useResponsive';
 import type { MaterializedAgendaItem } from '@/engine/programEngine';
 import { describeScheduleRule } from '@/engine/programEngine';
 import type {
@@ -175,6 +176,7 @@ export function ProgramBlockDetailSheet(props: ProgramBlockDetailSheetProps) {
       animationType="slide"
       presentationStyle="fullScreen"
       statusBarTranslucent
+      supportedOrientations={[...MODAL_SUPPORTED_ORIENTATIONS]}
       onRequestClose={props.onClose}
     >
       <ProgramBlockDetailSheetBody key={block.id} {...props} block={block} />
@@ -195,6 +197,8 @@ function ProgramBlockDetailSheetBody({
   onCustomizeMovement,
 }: ProgramBlockDetailSheetProps & { block: ProgramBlock }) {
   const insets = useSafeAreaInsets();
+  const { isTablet, horizontalPadding, getMaxWidth } = useResponsive();
+  const readingMaxWidth = getMaxWidth('reading');
   const hasSequenceNav = Boolean(navigation && navigation.total > 1);
   const closeIfStandalone = () => {
     if (!hasSequenceNav) {
@@ -321,9 +325,16 @@ function ProgramBlockDetailSheetBody({
       >
         {/* FULL-SCREEN TOP NAVIGATION BAR */}
         <View
-          style={{ paddingTop: Math.max(insets.top, 12) + 4 }}
-          className="border-b border-border/60 bg-white px-4 pb-3"
+          style={{
+            paddingTop: Math.max(insets.top, 12) + 4,
+            paddingLeft: Math.max(insets.left, 16),
+            paddingRight: Math.max(insets.right, 16),
+          }}
+          className="border-b border-border/60 bg-white pb-3"
         >
+          <View
+            style={readingMaxWidth ? { maxWidth: readingMaxWidth, width: '100%', alignSelf: 'center' } : undefined}
+          >
           <View className="flex-row items-center justify-between gap-3">
             <Pressable
               onPress={onClose}
@@ -374,14 +385,19 @@ function ProgramBlockDetailSheetBody({
               />
             </View>
           ) : null}
+          </View>
         </View>
 
         <ScrollView
           className="flex-1"
           contentContainerStyle={{
-            paddingHorizontal: 20,
-            paddingTop: 20,
+            paddingLeft: insets.left + horizontalPadding,
+            paddingRight: insets.right + horizontalPadding,
+            paddingTop: isTablet ? 28 : 20,
             paddingBottom: hasSequenceNav ? 28 : Math.max(insets.bottom, 24) + 16,
+            maxWidth: readingMaxWidth ? readingMaxWidth + horizontalPadding * 2 : undefined,
+            width: '100%',
+            alignSelf: 'center',
           }}
           showsVerticalScrollIndicator={false}
           keyboardShouldPersistTaps="handled"
@@ -1392,9 +1408,21 @@ function ProgramBlockDetailSheetBody({
         {/* STICKY PREVIOUS / NEXT FOOTER FOR COURSES & RESOURCES */}
         {hasSequenceNav && navigation ? (
           <View
-            style={{ paddingBottom: Math.max(insets.bottom, 16) }}
-            className="flex-row items-center gap-2.5 border-t border-border/70 bg-white px-4 pt-3"
+            style={{
+              paddingBottom: Math.max(insets.bottom, 16),
+              paddingLeft: Math.max(insets.left, 16),
+              paddingRight: Math.max(insets.right, 16),
+            }}
+            className="border-t border-border/70 bg-white pt-3"
           >
+            <View
+              style={
+                readingMaxWidth
+                  ? { maxWidth: readingMaxWidth, width: '100%', alignSelf: 'center' }
+                  : undefined
+              }
+              className="flex-row items-center gap-2.5"
+            >
             <Pressable
               disabled={!hasPrevious}
               onPress={() => {
@@ -1489,6 +1517,7 @@ function ProgramBlockDetailSheetBody({
                 )}
               </Pressable>
             )}
+            </View>
           </View>
         ) : null}
       </KeyboardAvoidingView>
