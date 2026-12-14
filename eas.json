@@ -1,0 +1,29 @@
+{
+  "cli": {
+    "version": ">= 16.0.0",
+    "appVersionSource": "remote"
+  },
+  "build": {
+    "development": {
+      "developmentClient": true,
+      "distribution": "internal"
+    },
+    "preview": {
+      "distribution": "internal"
+    },
+    "production": {
+      "autoIncrement": true,
+      "credentialsSource": "local"
+    }
+  },
+  "submit": {
+    "production": {
+      "ios": {
+        "ascAppId": "6846422392",
+        "ascApiKeyPath": "/Users/codemedavid/.appstoreconnect/private_keys/AuthKey_25BKAS88C3.p8",
+        "ascApiKeyIssuerId": "c3473b07-3f04-4634-8fd3-50d960e8afd8",
+        "ascApiKeyId": "25BKAS88C3"
+      }
+    }
+  }
+}

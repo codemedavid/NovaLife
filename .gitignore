@@ -3,11 +3,14 @@
 # dependencies
 node_modules/
 
-# Expo
+# Expo & Next.js
 .expo/
+.next/
+.vercel/
 dist/
 web-build/
 expo-env.d.ts
+next-env.d.ts
 
 # Native
 .kotlin/
@@ -17,6 +20,8 @@ expo-env.d.ts
 *.p12
 *.key
 *.mobileprovision
+credentials.json
+credentials/
 
 # Metro
 .metro-health-check*
